@@ -16,15 +16,17 @@ public class Cliente {
     private String tipoID;
     private String numeroID;
     private String enteID;
-    private String cellulare;
+    private String telefono;
     private String email;
 
 
     // COSTRUTTORE CLASSE
-    public Cliente (String nome, String cognome, String cellulare) {
+    public Cliente (int idCliente, String nome, String cognome, String telefono) {
+        this.idCliente = idCliente;
         this.nome = nome;
         this.cognome = cognome;
-        this.cellulare = cellulare;
+        this.telefono = telefono;
+
     }
 
     // METODI GET
@@ -61,8 +63,8 @@ public class Cliente {
     public String getEnteID() {
         return enteID;
     }
-    public String getCellulare() {
-        return cellulare;
+    public String getTelefono() {
+        return telefono;
     }
     public String getEmail() {
         return email;
@@ -71,6 +73,36 @@ public class Cliente {
     // METODI SET
     public void setIdCliente(int idCliente) {
         this.idCliente = idCliente;
+    }
+    public void setEmail(String email) {
+        this.email = email;
+    }
+    public void setLuogoNascita(String luogoNascita) {
+        this.luogoNascita = luogoNascita;
+    }
+    public void setIndirizzo(String indirizzo) {
+        this.indirizzo = indirizzo;
+    }
+    public void setGenere(String genere) {
+        this.genere = genere;
+    }
+    public void setCodiceFiscale(String codiceFiscale) {
+        this.codiceFiscale = codiceFiscale;
+    }
+    public void setTelefono(String telefono) {
+        this.telefono = telefono;
+    }
+    public void setDataNascita(Date dataNascita) {
+        this.dataNascita = dataNascita;
+    }
+    public void setNumeroID(String numeroID) {
+        this.numeroID = numeroID;
+    }
+    public void setTipoID(String tipoID) {
+        this.tipoID = tipoID;
+    }
+    public void setEnteID(String enteID) {
+        this.enteID = enteID;
     }
 
     public String tostring() {

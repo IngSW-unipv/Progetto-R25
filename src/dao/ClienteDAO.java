@@ -31,7 +31,11 @@ public class ClienteDAO {
             rs1 = st1.executeQuery(query);
 
             while(rs1.next()) {
-                Cliente c = new Cliente(rs1.getString(1), rs1.getString(2), rs1.getString(3));
+                Cliente c = new Cliente(rs1.getInt(1), rs1.getString(2), rs1.getString(3), rs1.getString(4));
+                c.setEmail(rs1.getString(5));
+                c.setCodiceFiscale(rs1.getString(6));
+                c.setDataNascita(rs1.getDate(7));
+                c.setIndirizzo(rs1.getString(8));
                 result.add(c);
             }
         } catch (Exception e) {e.printStackTrace();}
@@ -46,7 +50,7 @@ public class ClienteDAO {
 
         try {
             st1 = conn.createStatement();
-            String query =  "INSERT INTO cliente (nome, cognome, codice_fiscale) VALUES (?,?,?)";
+            String query =  "INSERT INTO cliente (nome, cognome, cellula) VALUES (?,?,?)";
             PreparedStatement ps = conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS);
             ps.setString(1, c.getNome());
             ps.setString(2, c.getCognome());

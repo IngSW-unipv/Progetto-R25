@@ -15,8 +15,6 @@ public class TestPrenotazioneDAO {
         ClienteDAO dao = new ClienteDAO();
         dao.eliminaCliente(5);
 
-        Cliente c1 = new Cliente("Leonardo", "Molinari", "MLNLRD13R13G388A");
-
 
     }
 }

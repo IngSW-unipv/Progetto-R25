@@ -22,13 +22,16 @@ public class ClienteDAO {
     public ArrayList<Cliente> selectAll () {
         ArrayList<Cliente> result = new ArrayList<>();
         conn = DBConnection.startConnection(conn,schema);
-        Statement st1;
-        ResultSet rs1;
+
+        if (conn == null) {
+            System.out.println("Connessione fallita!");
+            return result;
+        }
 
         try {
-            st1 = conn.createStatement();
+            Statement st1 = conn.createStatement();
             String query = "SELECT * from cliente";
-            rs1 = st1.executeQuery(query);
+            ResultSet rs1 = st1.executeQuery(query);
 
             while(rs1.next()) {
                 Cliente c = new Cliente(rs1.getInt(1), rs1.getString(2), rs1.getString(3), rs1.getString(4));

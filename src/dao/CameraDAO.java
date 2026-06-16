@@ -30,7 +30,7 @@ public class CameraDAO {
             rs1 = st1.executeQuery(query);
 
             while (rs1.next()) {
-                Camera c = new Camera(rs1.getInt(1), rs1.getString(2), rs1.getDouble(3));
+                Camera c = new Camera(rs1.getInt(1), rs1.getString(2), rs1.getDouble(3), rs1.getInt(4), rs1.getString(5));
                 result.add(c);
             }
         } catch (Exception e) {

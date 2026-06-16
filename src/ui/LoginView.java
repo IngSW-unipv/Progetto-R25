@@ -1,6 +1,5 @@
 package ui;
 
-import atlantafx.base.theme.Styles;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -15,9 +14,11 @@ import atlantafx.base.util.Animations;
 public class LoginView {
 
     private HBox root;
+    private Stage stage;
 
     public LoginView(Stage stage) {
 
+        this.stage = stage;
         root = new HBox();
         root.setStyle("-fx-background-color: white;");
 
@@ -64,7 +65,7 @@ public class LoginView {
 
             if (username.equals("admin") && password.equals("admin")) {
 
-                MainView mainView = new MainView();
+                MainView mainView = new MainView(stage);
 
                 stage.setScene(new Scene(mainView.getView(), 800, 600));
                 stage.setTitle("Hotel Manager");

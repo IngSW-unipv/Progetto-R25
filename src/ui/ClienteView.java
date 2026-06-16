@@ -4,12 +4,12 @@ import dao.ClienteDAO;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.layout.StackPane;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import model.Cliente;
 
@@ -25,23 +25,19 @@ public class ClienteView {
         root.setPadding(new Insets(15));
 
 
-        StackPane tableContainer = new StackPane();
-        tableContainer.setPadding(new Insets(10));
-        tableContainer.getStyleClass().add("card");
-        tableContainer.setStyle(
-                "-fx-background-radius: 12;" +
-                        "-fx-border-radius: 12;" +
-                        "-fx-border-color: red"
-        );
+        VBox container = new VBox();
+        container.setPadding(new Insets(0,5,0,5));
+        container.setAlignment(Pos.CENTER);
+        VBox.setVgrow(container, Priority.ALWAYS);
+
 
 
 
         TableView<Cliente> table = new TableView<>();
-        table.setMaxWidth(1000);
-        table.getStyleClass().add("striped");
-        table.setStyle("-fx-background-color: transparent");
+        VBox.setVgrow(table, Priority.ALWAYS);
 
-        tableContainer.getChildren().add(table);
+
+        container.getChildren().add(table);
 
         TableColumn<Cliente, Integer> idCol = new TableColumn<>("ID");
         TableColumn<Cliente, String> nomeCol = new TableColumn<>("Nome");
@@ -61,7 +57,12 @@ public class ClienteView {
         indirizzoCol.setCellValueFactory(new PropertyValueFactory<>("indirizzo"));
 
         table.getColumns().addAll(idCol, nomeCol, cognomeCol, codiceFiscaleCol, emailCol, telefonoCol,indirizzoCol);
-        root.getChildren().addAll(tableContainer);
+
+        // CSS
+        table.setStyle("-fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-background-insets: 0; -fx-background-color: #F8FAFC");
+
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+        root.getChildren().addAll(container);
 
         ClienteDAO dao = new ClienteDAO();
         List<Cliente> lista = dao.selectAll();
@@ -70,6 +71,7 @@ public class ClienteView {
                 FXCollections.observableArrayList(lista);
 
         table.setItems(dati);
+
 
         table.getSelectionModel().selectedItemProperty().addListener(
                 (obs, oldSelection, newSelection) -> {

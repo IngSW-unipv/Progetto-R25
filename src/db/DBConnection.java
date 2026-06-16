@@ -18,15 +18,17 @@ public class DBConnection {
         try
         {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            String url = "jdbc:mysql://" + HOST + ":" + PORT + "/" + schema;
+            String url = "jdbc:mysql://" + HOST + ":" + PORT + "/" + schema + "?useSSL=true&allowPublicKeyRetrieval=true&serverTimezone=UTC" ;
             conn = DriverManager.getConnection(url, USER, PASSWORD);
+            System.out.println("Connessione riuscita!");
+            return conn;
 
         } catch (Exception e)
         {
+            System.out.println("Errore nella connessione!");
             e.printStackTrace();
             return null;
         }
-        return conn;
     }
 
     public static boolean isOpen(Connection conn) {

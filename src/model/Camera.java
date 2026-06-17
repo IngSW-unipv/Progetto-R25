@@ -10,7 +10,7 @@ public class Camera {
     private String stato;
 
     // COSTRUTTORE
-    public Camera(int idCamera, String tipoCamera, double prezzoNotte, int numeroOspiti, String stato) {
+    public Camera() {
         this.idCamera = idCamera;
         this.tipoCamera = tipoCamera;
         this.prezzoNotte = prezzoNotte;

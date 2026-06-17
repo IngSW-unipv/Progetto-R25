@@ -118,9 +118,6 @@ public class MainView {
         FontIcon icon = new FontIcon("mdi2m-magnify");
         Button searchBtn = new Button("", icon);
 
-
-
-
         // FILTRO DI RICERCA
         ComboBox<String> filtroBox = new ComboBox<>();
         filtroBox.getItems().addAll("Tutti", "Attivi", "Inattivi");
@@ -155,7 +152,8 @@ public class MainView {
                         "-fx-font-size: 14px; " +
                         "-fx-background-radius: 6; " + // Angolo leggermente arrotondato, non a pillola
                         "-fx-alignment: CENTER_LEFT; " +
-                        "-fx-padding: 12 16 12 16;"
+                        "-fx-padding: 12 16 12 16;" +
+                        "-fx-cursor: hand"
         );
 
         clientiBtn.setStyle(
@@ -165,7 +163,8 @@ public class MainView {
                         "-fx-font-size: 14px; " +
                         "-fx-background-radius: 6; " + // Angolo leggermente arrotondato, non a pillola
                         "-fx-alignment: CENTER_LEFT; " +
-                        "-fx-padding: 12 16 12 16;"
+                        "-fx-padding: 12 16 12 16;" +
+                        "-fx-cursor: hand"
         );
 
         prenotazioniBtn.setStyle(
@@ -175,7 +174,8 @@ public class MainView {
                         "-fx-font-size: 14px; " +
                         "-fx-background-radius: 6; " + // Angolo leggermente arrotondato, non a pillola
                         "-fx-alignment: CENTER_LEFT; " +
-                        "-fx-padding: 12 16 12 16;"
+                        "-fx-padding: 12 16 12 16;" +
+                        "-fx-cursor: hand"
         );
 
         camereBtn.setStyle(
@@ -185,7 +185,8 @@ public class MainView {
                         "-fx-font-size: 14px; " +
                         "-fx-background-radius: 6; " + // Angolo leggermente arrotondato, non a pillola
                         "-fx-alignment: CENTER_LEFT; " +
-                        "-fx-padding: 12 16 12 16;"
+                        "-fx-padding: 12 16 12 16; " +
+                        "-fx-cursor: hand"
         );
 
         soggiorniBtn.setStyle(
@@ -195,7 +196,8 @@ public class MainView {
                         "-fx-font-size: 14px; " +
                         "-fx-background-radius: 6; " + // Angolo leggermente arrotondato, non a pillola
                         "-fx-alignment: CENTER_LEFT; " +
-                        "-fx-padding: 12 16 12 16;"
+                        "-fx-padding: 12 16 12 16;" +
+                        "-fx-cursor: hand"
         );
 
         ospitiBtn.setStyle(
@@ -205,7 +207,8 @@ public class MainView {
                         "-fx-font-size: 14px; " +
                         "-fx-background-radius: 6; " + // Angolo leggermente arrotondato, non a pillola
                         "-fx-alignment: CENTER_LEFT; " +
-                        "-fx-padding: 12 16 12 16;"
+                        "-fx-padding: 12 16 12 16;" +
+                        "-fx-cursor: hand"
         );
 
         logoutBtn.setStyle(
@@ -215,7 +218,8 @@ public class MainView {
                         "-fx-font-size: 14px; " +
                         "-fx-background-radius: 6; " + // Angolo leggermente arrotondato, non a pillola
                         "-fx-alignment: CENTER_LEFT; " +
-                        "-fx-padding: 12 16 12 16;"
+                        "-fx-padding: 12 16 12 16;" +
+                        "-fx-cursor: hand"
         );
 
         pageTitle.setStyle("-fx-font-size: 30px; -fx-font-weight: 800; -fx-text-fill: #0F172A; -fx-padding: 20 0 0 5");
@@ -230,8 +234,8 @@ public class MainView {
                         "-fx-cursor: hand;"
         );
 
-        editBtn.setStyle("-fx-background-color: #F1F5F9; -fx-text-fill: #334155; -fx-font-weight: bold; -fx-background-radius: 6; -fx-padding: 8 16;");
-        deleteBtn.setStyle("-fx-background-color: #F1F5F9; -fx-text-fill: #334155; -fx-font-weight: bold; -fx-background-radius: 6; -fx-padding: 8 16;");
+        editBtn.setStyle("-fx-background-color: #F1F5F9; -fx-text-fill: #334155; -fx-font-weight: bold; -fx-background-radius: 6; -fx-padding: 8 16; -fx-cursor: hand");
+        deleteBtn.setStyle("-fx-background-color: #DC2626; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6; -fx-padding: 8 16; -fx-cursor: hand");
 
 
 
@@ -245,7 +249,9 @@ public class MainView {
             filtroBox.setDisable(true);
             searchBtn.setDisable(false);
             searchField.setDisable(false);
-            ClienteView view = new ClienteView(editBtn,deleteBtn);
+            addBtn.setDisable(true);
+            deleteBtn.setDisable(true);
+            ClienteView view = new ClienteView(editBtn,addBtn);
             contentArea.getChildren().setAll(view.getView());
         });
 
@@ -262,20 +268,36 @@ public class MainView {
             searchField.setDisable(true);
             searchBtn.setDisable(true);
             filtroBox.setDisable(false);
-            CameraView cameraview = new CameraView(editBtn,deleteBtn);
+            addBtn.setDisable(false);
+            deleteBtn.setDisable(true);
+            CameraView cameraview = new CameraView(editBtn,addBtn);
             contentArea.getChildren().setAll(cameraview.getView());
-
         });
 
         ospitiBtn.setOnAction(e -> {
 
             pageTitle.setText("Ospiti");
-            pageSubtitle.setText("Gestione anagrafica e dati degli ospiti presenti e passati");
+            pageSubtitle.setText("Gestione anagrafica e dati degli ospiti");
             filtroBox.setDisable(false);
             searchBtn.setDisable(false);
             searchField.setDisable(false);
+            deleteBtn.setDisable(true);
+            addBtn.setDisable(true);
             OspiteView view = new OspiteView(editBtn,deleteBtn);
             contentArea.getChildren().setAll(view.getView());
+        });
+
+        prenotazioniBtn.setOnAction(e -> {
+            pageTitle.setText("Prenotazioni");
+            pageSubtitle.setText("Visualizzazione e gestione prenotazioni");
+            filtroBox.setDisable(false);
+            searchBtn.setDisable(false);
+            searchField.setDisable(false);
+            addBtn.setDisable(false);
+            deleteBtn.setDisable(false);
+            PrenotazioneView view = new PrenotazioneView(editBtn,deleteBtn);
+            contentArea.getChildren().setAll(view.getView());
+
         });
 
 

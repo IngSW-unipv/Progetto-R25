@@ -10,6 +10,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import model.Cliente;
 
@@ -17,11 +18,11 @@ import java.util.List;
 
 public class ClienteView {
 
-    private VBox root;
+    private StackPane root;
 
-    public ClienteView(Button editBtn, Button deleteBtn) {
+    public ClienteView(Button editBtn, Button addBtn) {
 
-        root = new VBox(10);
+        root = new StackPane();
         root.setPadding(new Insets(15));
 
 
@@ -30,12 +31,10 @@ public class ClienteView {
         container.setAlignment(Pos.CENTER);
         VBox.setVgrow(container, Priority.ALWAYS);
 
-
-
-
         TableView<Cliente> table = new TableView<>();
         VBox.setVgrow(table, Priority.ALWAYS);
 
+        PopUpCliente popUpForm = new PopUpCliente();
 
         container.getChildren().add(table);
 
@@ -62,16 +61,14 @@ public class ClienteView {
         table.setStyle("-fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-background-insets: 0; -fx-background-color: #F8FAFC");
 
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
-        root.getChildren().addAll(container);
+        root.getChildren().addAll(container,popUpForm);
 
         ClienteDAO dao = new ClienteDAO();
         List<Cliente> lista = dao.selectAll();
 
-        ObservableList<Cliente> dati =
-                FXCollections.observableArrayList(lista);
+        ObservableList<Cliente> dati = FXCollections.observableArrayList(lista);
 
         table.setItems(dati);
-
 
         table.getSelectionModel().selectedItemProperty().addListener(
                 (obs, oldSelection, newSelection) -> {
@@ -79,17 +76,39 @@ public class ClienteView {
                     boolean selected = newSelection != null;
 
                     editBtn.setDisable(!selected);
-                    deleteBtn.setDisable(!selected);
                 }
         );
 
+        editBtn.setOnAction(e -> {
+            Cliente selezionato = table.getSelectionModel().getSelectedItem();
+            if (selezionato != null) {
+                popUpForm.mostraCliente(selezionato);
+                popUpForm.getBtnSalva().setOnAction(ev -> {
 
+                    // Questo blocco di codice verrà eseguito SOLO quando il receptionist
+                    // premerà fisicamente "Salva" nel pop-up!
 
+                    popUpForm.salvaDati();
 
+                    ClienteDAO clienteDAO = new ClienteDAO();
 
+                    // Recuperiamo il cliente aggiornato con i nuovi testi inseriti nei TextField
+                    Cliente clienteModificato = popUpForm.getClienteCorrente();
+
+                    // Inviamo le modifiche al DB
+                    clienteDAO.modificaCliente(clienteModificato);
+
+                    // Chiudiamo il pop-up
+                    popUpForm.setVisible(false);
+
+                    // Aggiorniamo la tabella (che ora leggerà i dati modificati in memoria!)
+                    table.refresh();
+                });
+            }
+        });
     }
 
-    public VBox getView() {
+    public StackPane getView() {
         return root;
     }
 

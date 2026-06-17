@@ -74,6 +74,13 @@ public class Cliente {
     public void setIdCliente(int idCliente) {
         this.idCliente = idCliente;
     }
+
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+    public void setCognome(String cognome) {
+        this.cognome = cognome;
+    }
     public void setEmail(String email) {
         this.email = email;
     }
@@ -105,8 +112,8 @@ public class Cliente {
         this.enteID = enteID;
     }
 
-    public String tostring() {
-        return "Cliente" + " " + idCliente + " " + nome + " " + cognome;
+    public void tostring() {
+        System.out.println("Cliente" + " " + idCliente + " " + nome + " " + cognome);
     }
 
 }

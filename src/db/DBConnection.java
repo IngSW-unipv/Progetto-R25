@@ -8,10 +8,10 @@ public class DBConnection {
 
     public static Connection startConnection(Connection conn, String schema) {
 
-        String HOST = "maglev.proxy.rlwy.net";
-        String PORT = "53292";
+        String HOST = "localhost";
+        String PORT = "3306";
         String USER = "root";
-        String PASSWORD = "PrJoMMtKaPxISKrtNsVnllyTtdlgwxTf"; // la tua password
+        String PASSWORD = "root"; // la tua password
 
         if ( isOpen(conn) ) closeConnection(conn);
 

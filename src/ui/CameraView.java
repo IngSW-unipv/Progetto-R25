@@ -1,5 +1,6 @@
 package ui;
 
+import atlantafx.base.controls.Card;
 import atlantafx.base.theme.Styles;
 import dao.CameraDAO;
 import dao.ClienteDAO;
@@ -10,6 +11,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
 import model.Camera;
@@ -18,12 +20,13 @@ import model.Cliente;
 import java.util.List;
 
 public class CameraView {
-        private VBox root;
+        private StackPane root;
         private VBox cardSelezionata = null; // Terremo traccia del VBox (rettangolo) selezionato
         private Camera cameraSelezionata = null; // Terremo traccia del modello dati selezionato
+        private VBox cardPrecedentementeSelezionata = null;
 
-    public CameraView(Button editBtn, Button deleteBtn) {
-            root = new VBox(15);
+    public CameraView(Button editBtn, Button addBtn) {
+            root = new StackPane();
             root.setPadding(new Insets(15));
 
             // 1. Griglia per disporre i rettangoli
@@ -37,18 +40,78 @@ public class CameraView {
             scrollPane.setFitToWidth(true);
             VBox.setVgrow(scrollPane, Priority.ALWAYS);
 
-            // 3. Recupero dati dal DAO
-            CameraDAO dao = new CameraDAO();
-            List<Camera> listaCamere = dao.selectAll();
+            popolaGriglia(grid, editBtn);
 
-            // 4. Popoliamo la griglia usando il metodo helper
-            for (Camera camera : listaCamere) {
-                VBox card = creaCardCamera(camera);
-                grid.getChildren().add(card);
+
+        PopUpCamera popUpForm = new PopUpCamera();
+
+            root.getChildren().addAll(scrollPane, popUpForm);
+
+        editBtn.setOnAction(e -> {
+            if (cameraSelezionata != null) {
+                System.out.println("Il codice arriva");
+                popUpForm.mostraCamera(cameraSelezionata);
+
+                popUpForm.getBtnSalva().setOnAction(ev -> {
+
+                    // Questo blocco di codice verrà eseguito SOLO quando il receptionist
+                    // premerà fisicamente "Salva" nel pop-up!
+
+                    popUpForm.salvaDati();
+
+                    CameraDAO cameraDAO = new CameraDAO();
+
+                    // Recuperiamo il cliente aggiornato con i nuovi testi inseriti nei TextField
+                    Camera cameraModificata = popUpForm.getCameraCorrente();
+
+                    // Inviamo le modifiche al DB
+                    cameraDAO.modificaCamera(cameraModificata);
+
+                    // Chiudiamo il pop-up
+                    popUpForm.setVisible(false);
+
+                    // Aggiorniamo la tabella (che ora leggerà i dati modificati in memoria!)
+                    grid.getChildren().clear();
+                    popolaGriglia(grid,editBtn);
+                });
             }
+        });
 
-            root.getChildren().add(scrollPane);
-        }
+        addBtn.setOnAction(e -> {
+            popUpForm.reset();
+
+            popUpForm.setVisible(true);
+
+            popUpForm.getBtnSalva().setOnAction(ev -> {
+
+                // Questo blocco di codice verrà eseguito SOLO quando il receptionist
+                // premerà fisicamente "Salva" nel pop-up!
+
+                popUpForm.salvaDati();
+
+                CameraDAO cameraDAO = new CameraDAO();
+
+                // Recuperiamo il cliente aggiornato con i nuovi testi inseriti nei TextField
+                Camera cameraNuova = popUpForm.getCameraCorrente();
+
+                // Inviamo le modifiche al DB
+                cameraDAO.inserisciCamera(cameraNuova);
+
+                // Chiudiamo il pop-up
+                popUpForm.setVisible(false);
+
+                // Aggiorniamo la tabella (che ora leggerà i dati modificati in memoria!)
+                grid.getChildren().clear();
+                popolaGriglia(grid,editBtn);
+            });
+
+        });
+
+
+    }
+
+
+
 
         /**
          * Metodo helper per generare il rettangolo arrotondato della camera
@@ -105,7 +168,41 @@ public class CameraView {
             deleteBtn.setDisable(true);
         }
 
-        public VBox getView() {
+    private void popolaGriglia(TilePane grid, Button editBtn) {
+
+        CameraDAO cameraDAO = new CameraDAO();
+        List<Camera> listaCamere = cameraDAO.selectAll();
+
+        for (Camera camera : listaCamere) {
+            // 1. Generi la card grafica usando il metodo che abbiamo fatto all'inizio
+            VBox card = creaCardCamera(camera);
+            grid.getChildren().add(card);
+
+            // 2. CODICE PER RILEVARE IL SELEZIONAMENTO: Agganci l'evento di click alla card
+            card.setOnMouseClicked(e -> {
+                cameraSelezionata = camera;
+                editBtn.setDisable(false);
+                if (cardPrecedentementeSelezionata != null) {
+                    cardPrecedentementeSelezionata.setStyle("-fx-background-color: #FFFFFF; " +
+                            "-fx-border-color: #E2E8F0; " +
+                            "-fx-border-width: 1.5; " +
+                            "-fx-border-radius: 10; " +
+                            "-fx-background-radius: 10; " +
+                            "-fx-cursor: hand;");
+                }
+
+                card.setStyle("-fx-background-color: #FFFFFF; " +
+                        "-fx-border-color: #2563EB; " +
+                        "-fx-border-width: 1.5; " +
+                        "-fx-border-radius: 10; " +
+                        "-fx-background-radius: 10; " +
+                        "-fx-cursor: hand;");
+                cardPrecedentementeSelezionata = card;
+            });
+        }
+    }
+
+        public StackPane getView() {
             return root;
         }
     }

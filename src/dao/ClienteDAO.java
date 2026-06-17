@@ -3,10 +3,7 @@ package dao;
 import db.DBConnection;
 import model.Cliente;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.Statement;
+import java.sql.*;
 import java.util.ArrayList;
 
 public class ClienteDAO {
@@ -80,4 +77,40 @@ public class ClienteDAO {
         }    catch (Exception e) {e.printStackTrace();}
         DBConnection.closeConnection(conn);
     }
-}
+
+    public void modificaCliente (Cliente cliente)  {
+        String sql = "UPDATE cliente SET nome = ?, cognome = ?, codice_fiscale = ?, mail = ?, telefono = ?, indirizzo = ? WHERE id_cliente = ?;";
+        conn = DBConnection.startConnection(conn,schema);
+        PreparedStatement pstmt;
+        ResultSet rs1;
+
+        // Ipotizzando che tu abbia una classe per gestire la connessione (es. DatabaseConnection)
+        try {
+
+            pstmt = conn.prepareStatement(sql);
+
+            // Impostiamo i parametri nell'ordine esatto in cui compaiono nella query SQL
+            pstmt.setString(1, cliente.getNome());
+            pstmt.setString(2, cliente.getCognome());
+            pstmt.setString(3, cliente.getCodiceFiscale());
+            pstmt.setString(4, cliente.getEmail());
+            pstmt.setString(5, cliente.getTelefono());
+            pstmt.setString(6, cliente.getIndirizzo());
+
+            // L'ultimo parametro è l'ID usato nella clausola WHERE
+            pstmt.setInt(7, cliente.getIdCliente());
+
+            // Eseguiamo l'aggiornamento nel database
+            int righeCoinvolte = pstmt.executeUpdate();
+
+            if (righeCoinvolte > 0) {
+                System.out.println("Cliente modificato con successo nel DB!");
+
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Errore durante la modifica del cliente: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+    }

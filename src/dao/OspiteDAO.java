@@ -1,18 +1,13 @@
 package dao;
 
 import db.DBConnection;
-import model.Cliente;
 import model.Ospite;
-
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.Statement;
+import java.sql.*;
 import java.util.ArrayList;
 
 public class OspiteDAO {
 
-    private String schema;
+    private final String schema;
     private Connection conn;
 
     public OspiteDAO() {
@@ -23,16 +18,21 @@ public class OspiteDAO {
     public ArrayList<Ospite> selectAll () {
         ArrayList<Ospite> result = new ArrayList<>();
         conn = DBConnection.startConnection(conn,schema);
-        Statement st1;
-        ResultSet rs1;
+
+        if (conn == null) {
+            System.out.println("Connessione fallita!");
+            return result;
+        }
 
         try {
-            st1 = conn.createStatement();
+            Statement st1 = conn.createStatement();
             String query = "SELECT * from ospite";
-            rs1 = st1.executeQuery(query);
+            ResultSet rs1 = st1.executeQuery(query);
 
             while(rs1.next()) {
-                Ospite o = new Ospite(rs1.getString(2), rs1.getString(3));
+                Ospite o = new Ospite(rs1.getInt(1), rs1.getString(2), rs1.getString(3), rs1.getString(4),
+                                        rs1.getString(5), rs1.getDate(6).toLocalDate(), rs1.getString(7), rs1.getString(8),
+                                            rs1.getString(9), rs1.getString(10), rs1.getString(11), rs1.getString(12));
                 result.add(o);
             }
         } catch (Exception e) {e.printStackTrace();}
@@ -40,41 +40,90 @@ public class OspiteDAO {
         return result;
     }
 
-    public void inserisciCliente (Ospite o) {
-        conn = DBConnection.startConnection(conn,schema);
-        Statement st1;
-        ResultSet rs1;
+    public void inserisciOspite (Ospite ospite) {
+        conn = DBConnection.startConnection(conn, schema);
 
         try {
-            st1 = conn.createStatement();
-            String query =  "INSERT INTO ospite (nome, cognome, codice_fiscale) VALUES (?,?,?)";
-            PreparedStatement ps = conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS);
-            ps.setString(1, o.getNome());
-            ps.setString(2, o.getCognome());
-            ps.setString(3, o.getCodiceFiscale());
-            ps.executeUpdate();
-            ResultSet rs = ps.getGeneratedKeys();
-            if (rs.next()) {
-                int id = rs.getInt(1);
-                o.setIdOspite(id);
+            String query = "INSERT INTO ospite (nome, cognome, genere, codice_fiscale, data_nascita, indirizzo, tipo_documento, numero_documento, stato, telefono, email) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+            try (PreparedStatement pstmt = conn.prepareStatement(query)) {
+                // 2. Passi i parametri in ordine. Pensa a tutto Java (apici, date, ecc.)!
+                pstmt.setString(1, ospite.getNome());
+                pstmt.setString(2, ospite.getCognome());
+                pstmt.setString(3, ospite.getGenere());
+                pstmt.setString(4, ospite.getCodiceFiscale());
+
+                if (ospite.getDataNascita() != null) {
+                    pstmt.setDate(5, java.sql.Date.valueOf(ospite.getDataNascita()));
+                } else {
+                    pstmt.setNull(5, java.sql.Types.DATE);
+                }
+
+                pstmt.setString(6, ospite.getIndirizzo());
+                pstmt.setString(7, ospite.getTipoDocumento());
+                pstmt.setString(8, ospite.getNumeroDocumento());
+                pstmt.setString(9, ospite.getStato());
+                pstmt.setString(10, ospite.getTelefono());
+                pstmt.setString(11, ospite.getEmail());
+
+                // 3. Esegui
+                pstmt.executeUpdate();
             }
-        }   catch (Exception e) {e.printStackTrace();}
+        } catch (Exception e) {}
+
         DBConnection.closeConnection(conn);
     }
 
-    public void eliminaOspite (int id) {
+    public void modificaOspite (Ospite ospite)  {
+        String sql = "UPDATE ospite SET nome = ?, cognome = ?, genere = ?, codice_fiscale = ?, data_nascita = ?, indirizzo = ?, tipo_documento = ?," +
+                        "numero_documento = ?, stato = ?, telefono = ?, email = ? WHERE id_ospite = ?;";
         conn = DBConnection.startConnection(conn,schema);
-        Statement st1;
-        ResultSet rs1;
+        PreparedStatement pstmt;
 
+        if (conn == null) {
+            System.out.println("Connessione fallita!");
+        }
+
+        // Ipotizzando che tu abbia una classe per gestire la connessione (es. DatabaseConnection)
         try {
-            st1 = conn.createStatement();
-            String query = "DELETE FROM ospite WHERE id_ospite = " + id;
-            st1.executeUpdate(query);
-        }    catch (Exception e) {e.printStackTrace();}
+
+            assert conn != null;
+            pstmt = conn.prepareStatement(sql);
+
+            // Impostiamo i parametri nell'ordine esatto in cui compaiono nella query SQL
+            pstmt.setString(1, ospite.getNome());
+            pstmt.setString(2, ospite.getCognome());
+            pstmt.setString(3, ospite.getGenere());
+            pstmt.setString(4, ospite.getCodiceFiscale());
+
+            if (ospite.getDataNascita() != null) {
+                pstmt.setDate(5, java.sql.Date.valueOf(ospite.getDataNascita()));
+            } else {
+                pstmt.setNull(5, java.sql.Types.DATE);
+            }
+            pstmt.setString(6, ospite.getIndirizzo());
+            pstmt.setString(7, ospite.getTipoDocumento());
+            pstmt.setString(8, ospite.getNumeroDocumento());
+            pstmt.setString(9, ospite.getStato());
+            pstmt.setString(10, ospite.getTelefono());
+            pstmt.setString(11, ospite.getEmail());
+
+            // L'ultimo parametro è l'ID usato nella clausola WHERE
+            pstmt.setInt(12, ospite.getIdOspite());
+
+            // Eseguiamo l'aggiornamento nel database
+            int righeCoinvolte = pstmt.executeUpdate();
+
+            if (righeCoinvolte > 0) {
+                System.out.println("Ospite modificato con successo nel DB!");
+
+            }
+
+        } catch (SQLException e) {
+            System.err.println("Errore durante la modifica dell'ospite: " + e.getMessage());
+            e.printStackTrace();
+        }
         DBConnection.closeConnection(conn);
     }
-
-
 
 }

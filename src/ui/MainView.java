@@ -1,19 +1,24 @@
 package ui;
 
-import javafx.animation.TranslateTransition;
+import controller.CameraController;
+import controller.OspiteController;
+import controller.SoggiornoController;
+import dao.CameraDAO;
+import dao.OspiteDAO;
+import dao.SoggiornoDAO;
+import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
-import javafx.util.Duration;
-import org.kordamp.ikonli.javafx.FontIcon;
-
-import static java.awt.Color.green;
-import static java.awt.SystemColor.menu;
+import java.awt.*;
+import java.util.Objects;
 
 public class MainView {
 
@@ -39,7 +44,7 @@ public class MainView {
 
         // LOGO IN ALTO A SINISTRA
         ImageView logoSmall = new ImageView(
-                new Image(getClass().getResourceAsStream("/logo_big.png"))
+                new Image(Objects.requireNonNull(getClass().getResourceAsStream("/logo_big.png")))
         );
         logoSmall.setFitHeight(60);
         logoSmall.setPreserveRatio(true);
@@ -64,17 +69,15 @@ public class MainView {
         );
 
         Button homeBtn = new Button("HOME");
-        Button clientiBtn = new Button("CLIENTI");
-        Button prenotazioniBtn = new Button("PRENOTAZIONI");
+        Button ospitiBtn = new Button("OSPITI");
         Button camereBtn = new Button("CAMERE");
         Button soggiorniBtn = new Button("SOGGIORNI");
-        Button ospitiBtn = new Button("OSPITI");
         Button logoutBtn = new Button("LOGOUT");
 
         Region spazioMenu = new Region();
         VBox.setVgrow(spazioMenu,Priority.ALWAYS);
 
-        menu.getChildren().addAll(homeBtn,prenotazioniBtn,clientiBtn,camereBtn,soggiorniBtn,ospitiBtn,spazioMenu,logoutBtn);
+        menu.getChildren().addAll(homeBtn,ospitiBtn,camereBtn,soggiorniBtn,spazioMenu,logoutBtn);
 
 
         // PARTE CENTRALE
@@ -100,30 +103,11 @@ public class MainView {
         // BOTTONI TOOLBAR
         Button addBtn = new Button("+ Aggiungi");
         Button editBtn = new Button("✏ Modifica");
-        Button deleteBtn = new Button("🗑 Elimina");
 
-        editBtn.setDisable(true);
-        deleteBtn.setDisable(true);
+        toolbar.getChildren().addAll(addBtn,editBtn,spacer);
 
-        // SPAZIO VUOTO
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        // CASELLA DI RICERCA
-        TextField searchField = new TextField();
-        searchField.setPromptText("Cerca...");
-        searchField.setPrefWidth(150);
-
-        // BOTTONE RICERCA
-
-        FontIcon icon = new FontIcon("mdi2m-magnify");
-        Button searchBtn = new Button("", icon);
-
-        // FILTRO DI RICERCA
-        ComboBox<String> filtroBox = new ComboBox<>();
-        filtroBox.getItems().addAll("Tutti", "Attivi", "Inattivi");
-        filtroBox.setValue("Tutti");
-
-        toolbar.getChildren().addAll(addBtn,editBtn,deleteBtn,spacer,searchField,searchBtn,filtroBox);
+        editBtn.setVisible(false);
+        addBtn.setVisible(false);
 
         // PARTE DINAMICA
         StackPane contentArea = new StackPane();
@@ -131,7 +115,7 @@ public class MainView {
 
         mainContent.getChildren().addAll(dashboard, toolbar, contentArea);
 
-        menuBtn.setOnAction(e -> {
+        menuBtn.setOnAction(_ -> {
 
             boolean isVisible = menu.isManaged();
 
@@ -156,18 +140,7 @@ public class MainView {
                         "-fx-cursor: hand"
         );
 
-        clientiBtn.setStyle(
-                "-fx-background-color: transparent; " +
-                        "-fx-text-fill: #475569; " + // Grigio scuro per il testo (riposante)
-                        "-fx-font-weight: bold; " +
-                        "-fx-font-size: 14px; " +
-                        "-fx-background-radius: 6; " + // Angolo leggermente arrotondato, non a pillola
-                        "-fx-alignment: CENTER_LEFT; " +
-                        "-fx-padding: 12 16 12 16;" +
-                        "-fx-cursor: hand"
-        );
-
-        prenotazioniBtn.setStyle(
+        ospitiBtn.setStyle(
                 "-fx-background-color: transparent; " +
                         "-fx-text-fill: #475569; " + // Grigio scuro per il testo (riposante)
                         "-fx-font-weight: bold; " +
@@ -190,17 +163,6 @@ public class MainView {
         );
 
         soggiorniBtn.setStyle(
-                "-fx-background-color: transparent; " +
-                        "-fx-text-fill: #475569; " + // Grigio scuro per il testo (riposante)
-                        "-fx-font-weight: bold; " +
-                        "-fx-font-size: 14px; " +
-                        "-fx-background-radius: 6; " + // Angolo leggermente arrotondato, non a pillola
-                        "-fx-alignment: CENTER_LEFT; " +
-                        "-fx-padding: 12 16 12 16;" +
-                        "-fx-cursor: hand"
-        );
-
-        ospitiBtn.setStyle(
                 "-fx-background-color: transparent; " +
                         "-fx-text-fill: #475569; " + // Grigio scuro per il testo (riposante)
                         "-fx-font-weight: bold; " +
@@ -235,69 +197,65 @@ public class MainView {
         );
 
         editBtn.setStyle("-fx-background-color: #F1F5F9; -fx-text-fill: #334155; -fx-font-weight: bold; -fx-background-radius: 6; -fx-padding: 8 16; -fx-cursor: hand");
-        deleteBtn.setStyle("-fx-background-color: #DC2626; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6; -fx-padding: 8 16; -fx-cursor: hand");
-
 
 
 
         // GESTIONE EVENTI
 
-        clientiBtn.setOnAction(e -> {
+        ospitiBtn.setOnAction(_ -> {
 
-            pageTitle.setText("Clienti");
-            pageSubtitle.setText("Gestione anagrafica e dati di contatto dei clienti");
-            filtroBox.setDisable(true);
-            searchBtn.setDisable(false);
-            searchField.setDisable(false);
-            addBtn.setDisable(true);
-            deleteBtn.setDisable(true);
-            ClienteView view = new ClienteView(editBtn,addBtn);
+            pageTitle.setText("Ospiti");
+            pageSubtitle.setText("Gestione anagrafica e dati degli ospiti");
+            editBtn.setVisible(true);
+            editBtn.setDisable(true);
+            addBtn.setVisible(true);
+            addBtn.setDisable(false);
+            OspiteView view = new OspiteView(editBtn,addBtn);
+            OspiteDAO dao = new OspiteDAO();
+            OspiteController controller = new OspiteController(view, dao);
             contentArea.getChildren().setAll(view.getView());
         });
 
-        logoutBtn.setOnAction(e -> {
+        logoutBtn.setOnAction(_ -> {
 
             LoginView loginView = new LoginView(stage);
             stage.setScene(new Scene(loginView.getView(), 300, 300));
         });
 
-        camereBtn.setOnAction(e -> {
+        camereBtn.setOnAction((ActionEvent _) -> {
 
             pageTitle.setText("Camere");
             pageSubtitle.setText("Stato e gestione camere");
-            searchField.setDisable(true);
-            searchBtn.setDisable(true);
-            filtroBox.setDisable(false);
+            addBtn.setVisible(true);
             addBtn.setDisable(false);
-            deleteBtn.setDisable(true);
-            CameraView cameraview = new CameraView(editBtn,addBtn);
-            contentArea.getChildren().setAll(cameraview.getView());
-        });
-
-        ospitiBtn.setOnAction(e -> {
-
-            pageTitle.setText("Ospiti");
-            pageSubtitle.setText("Gestione anagrafica e dati degli ospiti");
-            filtroBox.setDisable(false);
-            searchBtn.setDisable(false);
-            searchField.setDisable(false);
-            deleteBtn.setDisable(true);
-            addBtn.setDisable(true);
-            OspiteView view = new OspiteView(editBtn,deleteBtn);
+            editBtn.setDisable(true);
+            editBtn.setVisible(true);
+            CameraView view = new CameraView(editBtn,addBtn);
+            CameraDAO dao = new CameraDAO();
+            CameraController controller = new CameraController(view, dao);
             contentArea.getChildren().setAll(view.getView());
         });
 
-        prenotazioniBtn.setOnAction(e -> {
-            pageTitle.setText("Prenotazioni");
-            pageSubtitle.setText("Visualizzazione e gestione prenotazioni");
-            filtroBox.setDisable(false);
-            searchBtn.setDisable(false);
-            searchField.setDisable(false);
+        soggiorniBtn.setOnAction(_ -> {
+            pageTitle.setText("Soggiorni");
+            pageSubtitle.setText("Visualizzazione e gestione soggiorni");
+            addBtn.setVisible(true);
             addBtn.setDisable(false);
-            deleteBtn.setDisable(false);
-            PrenotazioneView view = new PrenotazioneView(editBtn,deleteBtn);
+            editBtn.setVisible(true);
+            editBtn.setDisable(false);
+            SoggiornoView view = new SoggiornoView(editBtn,addBtn);
+            SoggiornoDAO dao = new SoggiornoDAO();
+            SoggiornoController controller = new SoggiornoController(view, dao);
             contentArea.getChildren().setAll(view.getView());
 
+        });
+
+        homeBtn.setOnAction(_ -> {
+            pageTitle.setText("Home");
+            pageSubtitle.setText("");
+            addBtn.setVisible(false);
+            editBtn.setVisible(false);
+            contentArea.getChildren().clear();
         });
 
 

@@ -1,0 +1,84 @@
+package ui;
+
+import javafx.collections.FXCollections;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import model.Soggiorno;
+
+import java.util.List;
+
+public class SoggiornoView {
+
+    private final StackPane root;
+    private final TableView<Soggiorno> table;
+    private final PopUpSoggiorno popUpForm;
+    private final Button editBtn;
+    private final Button addBtn;
+
+    public SoggiornoView(Button editBtn, Button addBtn) {
+
+        this.editBtn = editBtn;
+        this.addBtn = addBtn;
+        root = new StackPane();
+        root.setPadding(new Insets(15));
+
+
+        VBox container = new VBox();
+        container.setPadding(new Insets(0,5,0,5));
+        container.setAlignment(Pos.CENTER);
+        VBox.setVgrow(container, Priority.ALWAYS);
+
+        table = new TableView<>();
+        VBox.setVgrow(table, Priority.ALWAYS);
+
+        popUpForm = new PopUpSoggiorno();
+
+        container.getChildren().add(table);
+
+        TableColumn<Soggiorno, Integer> idCol = new TableColumn<>("ID");
+        TableColumn<Soggiorno, String> dataPrenotazioneCol = new TableColumn<>("Data Prenotazione");
+        TableColumn<Soggiorno, String> dataCheckInCol = new TableColumn<>("Data Check-in");
+        TableColumn<Soggiorno, String> dataCheckOutCol = new TableColumn<>("Data Check-Out");
+        TableColumn<Soggiorno, String> cameraCol = new TableColumn<>("Camera");
+        TableColumn<Soggiorno, String> titolareCol = new TableColumn<>("Titolare Prenotazione");
+        TableColumn<Soggiorno, String> statoCol = new TableColumn<>("Stato");
+
+
+        idCol.setCellValueFactory(new PropertyValueFactory<>("idSoggiorno"));
+        dataPrenotazioneCol.setCellValueFactory(new PropertyValueFactory<>("dataPrenotazione"));
+        dataCheckInCol.setCellValueFactory(new PropertyValueFactory<>("dataCheckIn"));
+        dataCheckOutCol.setCellValueFactory(new PropertyValueFactory<>("dataCheckOut"));
+        cameraCol.setCellValueFactory(new PropertyValueFactory<>("numCamera"));
+        titolareCol.setCellValueFactory(new PropertyValueFactory<>("titolarePrenotazione"));
+        statoCol.setCellValueFactory(new PropertyValueFactory<>("stato"));
+
+        table.getColumns().addAll(idCol, dataPrenotazioneCol, dataCheckInCol, dataCheckOutCol, cameraCol, titolareCol, statoCol);
+
+        // CSS
+        table.setStyle("-fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-background-insets: 0; -fx-background-color: #F8FAFC");
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
+        table.getStyleClass().add("striped");
+
+        root.getChildren().addAll(container, popUpForm);
+
+    }
+
+    public void setTabellaDati(List<Soggiorno> listaSoggiorni) {
+        table.setItems(FXCollections.observableArrayList(listaSoggiorni));
+    }
+
+    // GETTER dei nodi grafici e dei bottoni passati
+    public StackPane getView() { return root; }
+    public TableView<Soggiorno> getTable() { return table; }
+    public PopUpSoggiorno getPopUpForm() { return popUpForm; }
+    public Button getEditBtn() { return editBtn; }
+    public Button getAddBtn() { return addBtn; }
+
+}

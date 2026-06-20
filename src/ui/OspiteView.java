@@ -1,8 +1,6 @@
 package ui;
 
-import dao.OspiteDAO;
 import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -10,6 +8,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import model.Ospite;
 
@@ -17,11 +16,17 @@ import java.util.List;
 
 public class OspiteView {
 
-    private VBox root;
+    private final StackPane root;
+    private final TableView<Ospite> table;
+    private final PopUpOspite popUpForm;
+    private final Button editBtn;
+    private final Button addBtn;
 
-    public OspiteView(Button editBtn, Button deleteBtn) {
+    public OspiteView(Button editBtn, Button addBtn) {
 
-        root = new VBox(10);
+        this.editBtn = editBtn;
+        this.addBtn = addBtn;
+        root = new StackPane();
         root.setPadding(new Insets(15));
 
 
@@ -30,59 +35,50 @@ public class OspiteView {
         container.setAlignment(Pos.CENTER);
         VBox.setVgrow(container, Priority.ALWAYS);
 
-
-
-
-        TableView<Ospite> table = new TableView<>();
+        table = new TableView<>();
         VBox.setVgrow(table, Priority.ALWAYS);
+        table.getStyleClass().add("striped");
 
+        popUpForm = new PopUpOspite();
 
         container.getChildren().add(table);
 
         TableColumn<Ospite, Integer> idCol = new TableColumn<>("ID");
         TableColumn<Ospite, String> nomeCol = new TableColumn<>("Nome");
         TableColumn<Ospite, String> cognomeCol = new TableColumn<>("Cognome");
+        TableColumn<Ospite, String> codiceFiscaleCol = new TableColumn<>("Codice Fiscale");
+        TableColumn<Ospite, String> emailCol = new TableColumn<>("Email");
+        TableColumn<Ospite, String> telefonoCol = new TableColumn<>("Telefono");
+        TableColumn<Ospite, String> indirizzoCol = new TableColumn<>("Indirizzo");
 
 
         idCol.setCellValueFactory(new PropertyValueFactory<>("idOspite"));
         nomeCol.setCellValueFactory(new PropertyValueFactory<>("nome"));
         cognomeCol.setCellValueFactory(new PropertyValueFactory<>("cognome"));
+        codiceFiscaleCol.setCellValueFactory(new PropertyValueFactory<>("codiceFiscale"));
+        emailCol.setCellValueFactory(new PropertyValueFactory<>("email"));
+        telefonoCol.setCellValueFactory(new PropertyValueFactory<>("telefono"));
+        indirizzoCol.setCellValueFactory(new PropertyValueFactory<>("indirizzo"));
 
-        table.getColumns().addAll(idCol, nomeCol, cognomeCol);
+        table.getColumns().addAll(idCol, nomeCol, cognomeCol, codiceFiscaleCol, emailCol, telefonoCol,indirizzoCol);
 
         // CSS
         table.setStyle("-fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-background-insets: 0; -fx-background-color: #F8FAFC");
-
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
-        root.getChildren().addAll(container);
 
-        OspiteDAO dao = new OspiteDAO();
-        List<Ospite> lista = dao.selectAll();
-
-        ObservableList<Ospite> dati =
-                FXCollections.observableArrayList(lista);
-
-        table.setItems(dati);
-
-
-        table.getSelectionModel().selectedItemProperty().addListener(
-                (obs, oldSelection, newSelection) -> {
-
-                    boolean selected = newSelection != null;
-
-                    editBtn.setDisable(!selected);
-                    deleteBtn.setDisable(!selected);
-                }
-        );
-
-
-
-
+        root.getChildren().addAll(container,popUpForm);
 
     }
 
-    public VBox getView() {
-        return root;
+    public void setTabellaDati(List<Ospite> listaOspiti) {
+        table.setItems(FXCollections.observableArrayList(listaOspiti));
     }
+
+    // GETTER dei nodi grafici e dei bottoni passati
+    public StackPane getView() { return root; }
+    public TableView<Ospite> getTable() { return table; }
+    public PopUpOspite getPopUpForm() { return popUpForm; }
+    public Button getEditBtn() { return editBtn; }
+    public Button getAddBtn() { return addBtn; }
 
 }

@@ -1,6 +1,6 @@
 package model;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 public class Ospite {
 
@@ -10,17 +10,32 @@ public class Ospite {
     private String cognome;
     private String genere;
     private String codiceFiscale;
-    private Date dataNascita;
-    private String luogoNascita;
+    private LocalDate dataNascita;
     private String indirizzo;
-    private String tipoID;
-    private String numeroID;
-    private String enteID;
+    private String tipoDocumento;
+    private String numeroDocumento;
+    private String stato;
+    private String telefono;
+    private String email;
+
 
     // COSTRUTTORE CLASSE
-    public Ospite(String nome, String cognome)  {
+    public Ospite () {
+    }
+
+    public Ospite (int idOspite, String nome, String cognome, String genere, String codiceFiscale, LocalDate dataNascita, String indirizzo, String tipoDocumento, String numeroDocumento, String stato, String telefono, String email) {
+        this.idOspite = idOspite;
         this.nome = nome;
         this.cognome = cognome;
+        this.genere = genere;
+        this.codiceFiscale = codiceFiscale;
+        this.dataNascita = dataNascita;
+        this.indirizzo = indirizzo;
+        this.tipoDocumento = tipoDocumento;
+        this.numeroDocumento = numeroDocumento;
+        this.stato = stato;
+        this.telefono = telefono;
+        this.email = email;
     }
 
     // METODI GET
@@ -39,31 +54,68 @@ public class Ospite {
     public String getCodiceFiscale() {
         return codiceFiscale;
     }
-    public Date getDataNascita() {
+    public LocalDate getDataNascita() {
         return dataNascita;
-    }
-    public String getLuogoNascita() {
-        return luogoNascita;
     }
     public String  getIndirizzo() {
         return indirizzo;
     }
-    public String getTipoID() {
-        return tipoID;
+    public String getTipoDocumento() {
+        return tipoDocumento;
     }
-    public String getNumeroID() {
-        return numeroID;
+    public String getNumeroDocumento() {
+        return numeroDocumento;
     }
-    public String getEnteID() {
-        return enteID;
+    public String getStato() {
+        return stato;
+    }
+    public String getTelefono() {
+        return telefono;
+    }
+    public String getEmail() {
+        return email;
     }
 
     // METODI SET
     public void setIdOspite(int idOspite) {
         this.idOspite = idOspite;
     }
-
-    public String tostring() {
-        return "Ospite" + " " + idOspite + " " + nome + " " + cognome;
+    public void setNome(String nome) {
+        this.nome = nome;
     }
+    public void setCognome(String cognome) {
+        this.cognome = cognome;
+    }
+    public void setEmail(String email) {
+        this.email = email;
+    }
+    public void setIndirizzo(String indirizzo) {
+        this.indirizzo = indirizzo;
+    }
+    public void setGenere(String genere) {
+        this.genere = genere;
+    }
+    public void setCodiceFiscale(String codiceFiscale) {
+        this.codiceFiscale = codiceFiscale;
+    }
+    public void setDataNascita(LocalDate dataNascita) {
+        this.dataNascita = dataNascita;
+    }
+    public void setTelefono(String telefono) {
+        this.telefono = telefono;
+    }
+    public void setNumeroDocumento(String numeroID) {
+        this.numeroDocumento = numeroID;
+    }
+    public void setTipoDocumento(String tipoDocumento) {
+        this.tipoDocumento = tipoDocumento;
+    }
+    public void setStato(String stato) {
+        this.stato = stato;
+    }
+
+    public void tostring() {
+        System.out.println(idOspite + " " + nome + " " + cognome);
+    }
+
 }

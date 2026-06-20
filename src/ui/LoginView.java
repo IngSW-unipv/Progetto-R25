@@ -11,9 +11,11 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import atlantafx.base.util.Animations;
 
+import java.util.Objects;
+
 public class LoginView {
 
-    private HBox root;
+    private final HBox root;
     private Stage stage;
 
     public LoginView(Stage stage) {
@@ -29,7 +31,7 @@ public class LoginView {
         right.setStyle("-fx-background-color: white;");
 
         // logo
-        Image logo = new Image(getClass().getResourceAsStream("/logo_small2.png"));
+        Image logo = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/logo_small2.png")));
         ImageView logoView = new ImageView(logo);
         logoView.setPreserveRatio(true);
         logoView.setFitWidth(40);
@@ -58,7 +60,7 @@ public class LoginView {
         // =======================
         // ✅ AZIONE LOGIN
         // =======================
-        loginBtn.setOnAction(e -> {
+        loginBtn.setOnAction(_ -> {
 
             String username = usernameField.getText();
             String password = passwordField.getText();

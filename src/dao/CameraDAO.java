@@ -8,12 +8,11 @@ import java.util.ArrayList;
 
 public class CameraDAO {
 
-    private String schema;
+    private final String schema = "hotel_manager";
     private Connection conn;
 
     public CameraDAO() {
         super();
-        this.schema = "hotel_manager";
     }
 
     public ArrayList<Camera> selectAll() {
@@ -43,31 +42,17 @@ public class CameraDAO {
         return result;
     }
 
-    public void inserisciCamera (Camera c) {
+    public void inserisciCamera (Camera camera) {
         conn = DBConnection.startConnection(conn, schema);
         Statement st1;
-        ResultSet rs1;
 
         try {
             st1 = conn.createStatement();
             String query =  "INSERT INTO camera (id_camera, tipo, prezzo_notte, numero_ospiti, stato) VALUES (" +
-                    c.getIdCamera() + ", " + "'" + c.getTipoCamera() + "', " +
-                    c.getPrezzoNotte() + ", " + c.getNumeroOspiti() + "," + "'" + c.getStato() + "'" + ")";
+                    camera.getIdCamera() + ", " + "'" + camera.getTipoCamera() + "', " +
+                    camera.getPrezzoNotte() + ", " + camera.getNumeroOspiti() + "," + "'" + camera.getStato() + "'" + ")";
             st1.executeUpdate(query);
         }   catch (Exception e) {e.printStackTrace();}
-        DBConnection.closeConnection(conn);
-    }
-
-    public void eliminaCamera (int id) {
-        conn = DBConnection.startConnection(conn, schema);
-        Statement st1;
-        ResultSet rs1;
-
-        try {
-            st1 = conn.createStatement();
-            String query = "DELETE FROM camera WHERE id_camera = " + id;
-            st1.executeUpdate(query);
-        }    catch (Exception e) {e.printStackTrace();}
         DBConnection.closeConnection(conn);
     }
 

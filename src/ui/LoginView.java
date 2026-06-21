@@ -57,9 +57,6 @@ public class LoginView {
 
         Label messaggio = new Label();
 
-        // =======================
-        // ✅ AZIONE LOGIN
-        // =======================
         loginBtn.setOnAction(_ -> {
 
             String username = usernameField.getText();
@@ -72,7 +69,7 @@ public class LoginView {
                 stage.setScene(new Scene(mainView.getView(), 800, 600));
                 stage.setTitle("Hotel Manager");
 
-                // ✅ riabilita resize dopo login
+                // Riabilita resize dopo login
                 stage.setResizable(true);
 
             } else {

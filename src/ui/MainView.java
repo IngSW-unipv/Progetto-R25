@@ -25,20 +25,25 @@ public class MainView {
     BorderPane root = new BorderPane();
     private Stage stage;
 
+    private Button menuBtn, homeBtn, ospitiBtn, camereBtn, soggiorniBtn, logoutBtn, addBtn, editBtn;
+    private Label pageTitle, pageSubtitle;
+    private StackPane contentArea;
+    private VBox menu;
+
     public MainView(Stage stage) {
 
         root.setStyle("-fx-background-color: #F8FAFC;");
         this.stage = stage;
 
         // TOPBAR
-        HBox topBar = new HBox(20);
+        HBox topBar = new HBox();
         topBar.setPadding(new Insets(10));
         topBar.setStyle("-fx-background-color: linear-gradient(to right bottom,#1F5FAD, #4A3A8E,#75337F);");
-        topBar.setAlignment(Pos.CENTER);
+        topBar.setAlignment(Pos.CENTER_LEFT);
         topBar.setPrefHeight(40);
 
         // BOTTONE HAMBURGER
-        Button menuBtn = new Button("☰");
+        menuBtn = new Button("☰");
         menuBtn.setStyle("-fx-background-color: transparent;" + "-fx-font-size: 18px;"+"-fx-text-fill: white");
         menuBtn.setFocusTraversable(false);
 
@@ -50,17 +55,18 @@ public class MainView {
         logoSmall.setPreserveRatio(true);
 
         // SPAZIO VUOTO IN CENTRO
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
+        Region topBarSpacer = new Region();
+        HBox.setHgrow(topBarSpacer, Priority.ALWAYS);
+
 
         // ETICHETTA PROFILO LOGGATO
-        Label userLabel = new Label("Admin");
+        Label userLabel = new Label("Receptionist");
         userLabel.setStyle("-fx-text-fill: white; -fx-font-size: 20px;");
 
-        topBar.getChildren().addAll(menuBtn,logoSmall, spacer, userLabel);
+        topBar.getChildren().addAll(menuBtn, logoSmall, topBarSpacer, userLabel);
         
         // MENU LATERALE
-        VBox menu = new VBox(20);
+        menu = new VBox(20);
         menu.setStyle(
                 "-fx-background-color: #FFFFFF; " +
                         "-fx-border-color: #E2E8F0; " +
@@ -68,11 +74,11 @@ public class MainView {
                         "-fx-padding: 24 16 24 16;"
         );
 
-        Button homeBtn = new Button("HOME");
-        Button ospitiBtn = new Button("OSPITI");
-        Button camereBtn = new Button("CAMERE");
-        Button soggiorniBtn = new Button("SOGGIORNI");
-        Button logoutBtn = new Button("LOGOUT");
+        homeBtn = new Button("HOME");
+        ospitiBtn = new Button("OSPITI");
+        camereBtn = new Button("CAMERE");
+        soggiorniBtn = new Button("SOGGIORNI");
+        logoutBtn = new Button("LOGOUT");
 
         Region spazioMenu = new Region();
         VBox.setVgrow(spazioMenu,Priority.ALWAYS);
@@ -90,27 +96,28 @@ public class MainView {
         dashboard.setAlignment(Pos.CENTER);
 
         // TITOLO DASHBOARD
-        Label pageTitle = new Label("Home");
+        pageTitle = new Label("Home");
 
-        Label pageSubtitle = new Label("");
+        pageSubtitle = new Label("");
         dashboard.getChildren().addAll(pageTitle,pageSubtitle);
 
         // TOOLBAR
         HBox toolbar = new HBox(10);
+        Region toolBarSpacer = new Region();
         toolbar.setPrefHeight(20);
         toolbar.setPadding(new Insets(0,10,0,10));
 
         // BOTTONI TOOLBAR
-        Button addBtn = new Button("+ Aggiungi");
-        Button editBtn = new Button("✏ Modifica");
+        addBtn = new Button("+ Aggiungi");
+        editBtn = new Button("✏ Modifica");
 
-        toolbar.getChildren().addAll(addBtn,editBtn,spacer);
+        toolbar.getChildren().addAll(addBtn,editBtn,toolBarSpacer);
 
         editBtn.setVisible(false);
         addBtn.setVisible(false);
 
         // PARTE DINAMICA
-        StackPane contentArea = new StackPane();
+        contentArea = new StackPane();
         contentArea.setPrefHeight(600);
 
         mainContent.getChildren().addAll(dashboard, toolbar, contentArea);
@@ -242,10 +249,11 @@ public class MainView {
             addBtn.setVisible(true);
             addBtn.setDisable(false);
             editBtn.setVisible(true);
-            editBtn.setDisable(false);
+            editBtn.setDisable(true);
             SoggiornoView view = new SoggiornoView(editBtn,addBtn);
-            SoggiornoDAO dao = new SoggiornoDAO();
-            SoggiornoController controller = new SoggiornoController(view, dao);
+            SoggiornoDAO soggiornoDAO = new SoggiornoDAO();
+            OspiteDAO ospiteDAO = new OspiteDAO();
+            SoggiornoController controller = new SoggiornoController(view, soggiornoDAO, ospiteDAO);
             contentArea.getChildren().setAll(view.getView());
 
         });
@@ -258,17 +266,22 @@ public class MainView {
             contentArea.getChildren().clear();
         });
 
-
-
-
-
-
-
-
-
-
     }
 
+    // METODI GETTER PER CONTROLLER
+    public Stage getStage() { return stage; }
+    public Button getMenuBtn() { return menuBtn; }
+    public Button getHomeBtn() { return homeBtn; }
+    public Button getOspitiBtn() { return ospitiBtn; }
+    public Button getCamereBtn() { return camereBtn; }
+    public Button getSoggiorniBtn() { return soggiorniBtn; }
+    public Button getLogoutBtn() { return logoutBtn; }
+    public Button getAddBtn() { return addBtn; }
+    public Button getEditBtn() { return editBtn; }
+    public Label getPageTitle() { return pageTitle; }
+    public Label getPageSubtitle() { return pageSubtitle; }
+    public StackPane getContentArea() { return contentArea; }
+    public VBox getMenu() { return menu; }
     public BorderPane getView() {
         return root;
     }

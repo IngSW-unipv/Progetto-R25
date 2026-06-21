@@ -3,6 +3,7 @@ package dao;
 import db.DBConnection;
 import model.Ospite;
 import java.sql.*;
+import java.time.LocalDate;
 import java.util.ArrayList;
 
 public class OspiteDAO {
@@ -40,7 +41,7 @@ public class OspiteDAO {
         return result;
     }
 
-    public void inserisciOspite (Ospite ospite) {
+    public void trovaOinserisciOspite (Ospite ospite) {
         conn = DBConnection.startConnection(conn, schema);
 
         try {
@@ -126,4 +127,65 @@ public class OspiteDAO {
         DBConnection.closeConnection(conn);
     }
 
+
+    public int trovaOInserisciOspite(String nome, String cognome, LocalDate dataNascita) {
+        // Apriamo la connessione usando la tua classe di utilità
+        conn = DBConnection.startConnection(conn, schema);
+
+        PreparedStatement psSelect = null;
+        PreparedStatement psInsert = null;
+        ResultSet rs = null;
+
+        String querySelect = "SELECT id_ospite FROM ospite WHERE nome = ? AND cognome = ? AND data_nascita = ?";
+        String queryInsert = "INSERT INTO ospite (nome, cognome, data_nascita) VALUES (?, ?, ?)";
+
+        try {
+            // 1. FASE DI RICERCA (SELECT)
+            // Usiamo il PreparedStatement per mappare in modo sicuro le stringhe e la data
+            psSelect = conn.prepareStatement(querySelect);
+            psSelect.setString(1, nome);
+            psSelect.setString(2, cognome);
+            psSelect.setDate(3, Date.valueOf(dataNascita)); // Converte LocalDate in java.sql.Date
+
+            rs = psSelect.executeQuery();
+
+            if (rs.next()) {
+                // L'ospite esiste già! Recuperiamo il suo ID e lo restituiamo subito
+                int idEsistente = rs.getInt("id_ospite");
+                return idEsistente;
+            }
+
+            // Chiudiamo il ResultSet della select prima di procedere con l'insert
+            rs.close();
+
+            // 2. FASE DI INSERIMENTO (INSERT) - se non è stato trovato prima
+            // Statement.RETURN_GENERATED_KEYS serve per dire al database che vogliamo indietro l'ID appena creato
+            psInsert = conn.prepareStatement(queryInsert, java.sql.Statement.RETURN_GENERATED_KEYS);
+            psInsert.setString(1, nome);
+            psInsert.setString(2, cognome);
+            psInsert.setDate(3, java.sql.Date.valueOf(dataNascita));
+            psInsert.executeUpdate();
+
+            // Recuperiamo la chiave (ID) generata automaticamente dal DB
+            rs = psInsert.getGeneratedKeys();
+            if (rs.next()) {
+                int nuovoId = rs.getInt(1);
+                return nuovoId;
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            // Chiudiamo tutte le risorse nel blocco finally per evitare di lasciare connessioni appese
+            try { if (rs != null) rs.close(); } catch (Exception e) {}
+            try { if (psSelect != null) psSelect.close(); } catch (Exception e) {}
+            try { if (psInsert != null) psInsert.close(); } catch (Exception e) {}
+            DBConnection.closeConnection(conn);
+        }
+
+        return 0; // Restituisce 0 solo se qualcosa è andato storto (es. errore di connessione)
+    }
+
+
 }
+

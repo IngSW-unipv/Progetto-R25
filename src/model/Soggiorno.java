@@ -1,6 +1,8 @@
 package model;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Soggiorno {
 
@@ -11,20 +13,23 @@ public class Soggiorno {
     private LocalDate dataPrenotazione;
     private double importoTotale;
     private String stato;
-    private int numCamera;
-    private String titolarePrenotazione;
+    private Camera camera;
+    private Ospite titolarePrenotazione;
+    private List<Ospite> ospitiEffettivi;
 
 
 
     // COSTRUTTORE
-    public Soggiorno() {}
+    public Soggiorno() {
+        this.ospitiEffettivi = new ArrayList<>();
+    }
 
-    public Soggiorno(int idSoggiorno, LocalDate dataPrenotazione, LocalDate dataCheckIn, LocalDate dataCheckOut, int numCamera, String titolarePrenotazione, String stato, double importoTotale) {
+    public Soggiorno(int idSoggiorno, LocalDate dataPrenotazione, LocalDate dataCheckIn, LocalDate dataCheckOut, Camera camera, Ospite titolarePrenotazione, String stato, double importoTotale) {
         this.idSoggiorno = idSoggiorno;
         this.dataPrenotazione = dataPrenotazione;
         this.dataCheckIn = dataCheckIn;
         this.dataCheckOut = dataCheckOut;
-        this.numCamera = numCamera;
+        this.camera = camera;
         this.titolarePrenotazione = titolarePrenotazione;
         this.importoTotale = importoTotale;
         this.stato = stato;
@@ -49,11 +54,14 @@ public class Soggiorno {
     public String getStato() {
         return stato;
     }
-    public int getNumCamera() {
-        return numCamera;
+    public Camera getcamera() {
+        return camera;
     }
-    public String getTitolarePrenotazione() {
+    public Ospite getTitolarePrenotazione() {
         return titolarePrenotazione;
+    }
+    public List<Ospite> getOspitiEffettivi() {
+        return ospitiEffettivi;
     }
 
     // METODI SET
@@ -66,7 +74,7 @@ public class Soggiorno {
     public void setStato(String stato) {
         this.stato = stato;
     }
-    public  void setDataCheckOut(LocalDate dataCheckOut) {
+    public void setDataCheckOut(LocalDate dataCheckOut) {
         this.dataCheckOut = dataCheckOut;
     }
     public void setDataPrenotazione(LocalDate dataPrenotazione) {
@@ -75,11 +83,26 @@ public class Soggiorno {
     public void setImportoTotale(Double importoTotale) {
         this.importoTotale = importoTotale;
     }
-    public void setNumCamera(int camera) {
-        this.numCamera = camera;
+    public void setcamera(Camera camera) {
+        this.camera = camera;
     }
-    public void setTitolarePrenotazione(String titolarePrenotazione) {
+    public void setNumeroCamera(int NumeroCamera) {
+        this.camera.setIdCamera(NumeroCamera);
+    }
+    public void setTitolarePrenotazione(Ospite titolarePrenotazione) {
         this.titolarePrenotazione= titolarePrenotazione;
+    }
+    public void setNomeTitolarePrenotazione(String nome) {
+        this.titolarePrenotazione.setNome(nome);
+    }
+    public void setCognomeTitolarePrenotazione(String cognome) {
+        this.titolarePrenotazione.setCognome(cognome);
+    }
+    public void setDataNascitaTitolarePrenotazione(LocalDate dataNascita) {
+        this.titolarePrenotazione.setDataNascita(dataNascita);
+    }
+    public void setOspitiEffettivi(List<Ospite> ospitiEffettivi) {
+        this.ospitiEffettivi = ospitiEffettivi;
     }
 
 

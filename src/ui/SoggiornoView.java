@@ -1,5 +1,6 @@
 package ui;
 
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -10,6 +11,8 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import model.Camera;
+import model.Ospite;
 import model.Soggiorno;
 
 import java.util.List;
@@ -47,7 +50,7 @@ public class SoggiornoView {
         TableColumn<Soggiorno, String> dataCheckInCol = new TableColumn<>("Data Check-in");
         TableColumn<Soggiorno, String> dataCheckOutCol = new TableColumn<>("Data Check-Out");
         TableColumn<Soggiorno, String> cameraCol = new TableColumn<>("Camera");
-        TableColumn<Soggiorno, String> titolareCol = new TableColumn<>("Titolare Prenotazione");
+        TableColumn<Soggiorno, String> titolareCol = new TableColumn<>("Intestatario");
         TableColumn<Soggiorno, String> statoCol = new TableColumn<>("Stato");
 
 
@@ -55,8 +58,14 @@ public class SoggiornoView {
         dataPrenotazioneCol.setCellValueFactory(new PropertyValueFactory<>("dataPrenotazione"));
         dataCheckInCol.setCellValueFactory(new PropertyValueFactory<>("dataCheckIn"));
         dataCheckOutCol.setCellValueFactory(new PropertyValueFactory<>("dataCheckOut"));
-        cameraCol.setCellValueFactory(new PropertyValueFactory<>("numCamera"));
-        titolareCol.setCellValueFactory(new PropertyValueFactory<>("titolarePrenotazione"));
+        cameraCol.setCellValueFactory(cellData -> {
+            Camera c = cellData.getValue().getcamera();
+            return new SimpleStringProperty(c.getIdCamera() + " - " + c.getTipoCamera());
+        });
+        titolareCol.setCellValueFactory(cellData -> {
+            Ospite t = cellData.getValue().getTitolarePrenotazione();
+            return new SimpleStringProperty(t.getNome() + " " + t.getCognome());
+        });
         statoCol.setCellValueFactory(new PropertyValueFactory<>("stato"));
 
         table.getColumns().addAll(idCol, dataPrenotazioneCol, dataCheckInCol, dataCheckOutCol, cameraCol, titolareCol, statoCol);

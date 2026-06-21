@@ -2,13 +2,16 @@ package ui;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import model.Camera;
+import model.Ospite;
 import model.Soggiorno;
+import org.w3c.dom.Text;
+
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 public class PopUpSoggiorno extends StackPane {
 
@@ -18,6 +21,10 @@ public class PopUpSoggiorno extends StackPane {
     private final TextField txtDataCheckout;
     private final TextField txtCamera;
     private final TextField txtTitolare;
+    private TextField txtNuovoOspite;
+    private Button btnAggiungiOspite;
+    private final Label lbOspiti;
+    private ListView<String> elencoOspiti;
     private final TextField txtImporto;
     private final TextField txtStato;
     private final Button btnSalva;
@@ -25,11 +32,13 @@ public class PopUpSoggiorno extends StackPane {
 
     public PopUpSoggiorno() {
 
-        // 1. SFONDO OSCURATO (Copre tutta l'applicazione e blocca i clic sotto)
+        elencoOspiti = new ListView<>();
+
+        // SFONDO OSCURATO
         this.setStyle("-fx-background-color: rgba(0, 0, 0, 0.4);"); // Nero al 40% di opacità
         this.setVisible(false);
 
-        // 2. IL CORPO DEL POP-UP (Il rettangolo bianco arrotondato)
+        // IL CORPO DEL POP-UP
         BorderPane dialogCorpo = new BorderPane();
         dialogCorpo.setMaxSize(500, 600); // Dimensioni massime del pop-up fisso al centro
         dialogCorpo.setStyle(
@@ -79,13 +88,28 @@ public class PopUpSoggiorno extends StackPane {
         formContainer.setPadding(new Insets(24));
         formContainer.setStyle("-fx-background-color: #FFFFFF;");
 
+
         txtDataPrenotazione = creaCampoForm("");
         txtDataCheckin = creaCampoForm("");
         txtDataCheckout = creaCampoForm("");
         txtCamera = creaCampoForm("");
         txtTitolare = creaCampoForm("");
+        txtNuovoOspite = creaCampoForm("Nome e Cognome Ospite");
+        lbOspiti = new Label("Elenco ospiti");
         txtImporto = creaCampoForm("");
         txtStato = creaCampoForm("");
+
+        btnAggiungiOspite = new Button("Aggiungi");
+        btnAggiungiOspite.setStyle("-fx-background-color: #2563EB; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6; -fx-padding: 10 20; -fx-cursor: hand;");
+
+        HBox rigaInserimento = new HBox(10); // Mette il TextField e il bottone "+" affiancati
+        rigaInserimento.getChildren().addAll(txtNuovoOspite, btnAggiungiOspite);
+
+
+        elencoOspiti.setPrefHeight(250);
+        elencoOspiti.setStyle("-fx-background-color: #FFFFFF; -fx-border-color: #CBD5E1; -fx-font-size: 14px;");
+        lbOspiti.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #475569;" +
+                        "-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #475569;");
 
         formContainer.getChildren().addAll(
                 creaBloccoInput("Data Prenotazione", txtDataPrenotazione),
@@ -93,6 +117,9 @@ public class PopUpSoggiorno extends StackPane {
                 creaBloccoInput("Data Check-out", txtDataCheckout),
                 creaBloccoInput("Camera", txtCamera),
                 creaBloccoInput("Titolare prenotazione", txtTitolare),
+                rigaInserimento,
+                lbOspiti,
+                elencoOspiti,
                 creaBloccoInput("Importo", txtImporto),
                 creaBloccoInput("Stato", txtStato)
         );
@@ -148,8 +175,14 @@ public class PopUpSoggiorno extends StackPane {
         txtDataPrenotazione.setText(soggiorno.getDataPrenotazione().toString());
         txtDataCheckin.setText(soggiorno.getDataCheckIn().toString());
         txtDataCheckout.setText(soggiorno.getDataCheckOut().toString());
-        txtCamera.setText(String.valueOf(soggiorno.getNumCamera()));
-        txtTitolare.setText(soggiorno.getTitolarePrenotazione());
+        txtCamera.setText("" + soggiorno.getcamera().getIdCamera());
+        txtTitolare.setText(soggiorno.getTitolarePrenotazione().getNome() + " " + soggiorno.getTitolarePrenotazione().getCognome());
+        elencoOspiti.getItems().clear();
+        for (Ospite o : soggiornoCorrente.getOspitiEffettivi()) {
+            // Crea la stringa con Nome e Cognome e la inserisce nella ListView
+            String rigaOspite = o.getNome() + " " + o.getCognome();
+            elencoOspiti.getItems().add(rigaOspite);
+        }
         txtImporto.setText(String.valueOf(soggiorno.getImportoTotale()));
         txtStato.setText(soggiorno.getStato() != null ? soggiorno.getStato() : "");
 
@@ -160,9 +193,9 @@ public class PopUpSoggiorno extends StackPane {
         soggiornoCorrente.setDataPrenotazione(LocalDate.parse(txtDataPrenotazione.getText()));
         soggiornoCorrente.setDataCheckIn(LocalDate.parse(txtDataCheckin.getText()));
         soggiornoCorrente.setDataCheckOut(LocalDate.parse(txtDataCheckout.getText()));
-        soggiornoCorrente.setNumCamera(Integer.parseInt(txtCamera.getText()));
-        //soggiornoCorrente.setElencoOspite(txtOspiti.getText());
-        soggiornoCorrente.setTitolarePrenotazione(txtTitolare.getText());
+        soggiornoCorrente.setNumeroCamera(Integer.parseInt(txtCamera.getText()));
+        nomeCognomeDataNascitaParsing(txtTitolare.getText());
+        //gestioneOspiti(elencoOspiti);
         soggiornoCorrente.setImportoTotale(Double.parseDouble(txtImporto.getText()));
         soggiornoCorrente.setStato(txtStato.getText());
     }
@@ -171,7 +204,43 @@ public class PopUpSoggiorno extends StackPane {
         return this.btnSalva; // Ritorna il reference del bottone interno al pop-up
     }
 
+    public Button getBtnAggiungiOspite() {return this.btnAggiungiOspite;}
+    public TextField getTxtNuovoOspite() {return this.txtNuovoOspite;}
+    public ListView<String> getElencoOspiti() {return this.elencoOspiti;}
+    public List<String> getElencoNomiOspiti() {return this.elencoOspiti.getItems();}
     public Soggiorno getSoggiornoCorrente() {
         return soggiornoCorrente;
+    }
+
+    private void nomeCognomeDataNascitaParsing(String txt) {
+        String testoCompleto = txt.trim(); // Es: "Mario Rossi 1990-05-15" o "Maria Elena Gallo 1985-11-23"
+
+    // 1. Dividiamo la stringa ad ogni spazio vuoto
+        String[] pezzi = testoCompleto.split(" ");
+
+    // 2. L'ultimo pezzo è SICURAMENTE la data di nascita
+        String dataStringa = pezzi[pezzi.length - 1];
+        LocalDate dataNascita = LocalDate.parse(dataStringa); // Converte in LocalDate
+
+    // 3. Tutto quello che c'è prima della data è il Nome + Cognome
+    // Ricostruiamo la stringa escludendo l'ultimo elemento (la data)
+        String nomeECognome = "";
+        for (int i = 0; i < pezzi.length - 1; i++) {
+            nomeECognome += pezzi[i] + " ";
+        }
+        nomeECognome = nomeECognome.trim(); // Puliamo lo spazio in più alla fine
+
+// 4. Ora separiamo il Nome dal Cognome usando il trucco dello split(" ", 2)
+        String[] partiNomeCognome = nomeECognome.split(" ", 2);
+        String nome = partiNomeCognome[0].trim();
+        String cognome = (partiNomeCognome.length > 1) ? partiNomeCognome[1].trim() : "Non specificato";
+
+        soggiornoCorrente.setNomeTitolarePrenotazione(nome);
+        soggiornoCorrente.setCognomeTitolarePrenotazione(cognome);
+        soggiornoCorrente.setDataNascitaTitolarePrenotazione(dataNascita);
+    }
+
+    public void resetTxtNuovoOspite() {
+        txtNuovoOspite.clear();
     }
 }

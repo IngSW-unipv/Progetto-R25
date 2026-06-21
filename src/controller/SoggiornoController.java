@@ -1,21 +1,30 @@
 package controller;
 
+import dao.OspiteDAO;
 import dao.SoggiornoDAO;
+import model.Camera;
 import model.Soggiorno;
+import model.Ospite;
+import ui.PopUpCamera;
 import ui.PopUpSoggiorno;
 import ui.SoggiornoView;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class SoggiornoController {
 
     private final SoggiornoView view;
-    private final SoggiornoDAO dao;
+    private final SoggiornoDAO soggiornoDAO;
+    private final OspiteDAO ospiteDAO;
 
-    public SoggiornoController(SoggiornoView view, SoggiornoDAO dao) {
+    public SoggiornoController(SoggiornoView view, SoggiornoDAO dao, OspiteDAO ospiteDAO) {
         this.view = view;
-        this.dao = dao;
+        this.soggiornoDAO = dao;
+        this.ospiteDAO =ospiteDAO;
 
         // Inizializza i dati nella tabella leggendoli dal DAO
-        this.view.setTabellaDati(this.dao.selectAll());
+        this.view.setTabellaDati(this.soggiornoDAO.selectAll());
 
         // Invoca il setup dei listener grafici (Proprio come nel CameraController)
         AddListeners();
@@ -49,20 +58,53 @@ public class SoggiornoController {
                     Soggiorno soggiornoModificato = popUpForm.getSoggiornoCorrente();
 
                     // Operazione sul database tramite DAO
-                    dao.modificaSoggiorno(soggiornoModificato);
+                    soggiornoDAO.modificaSoggiorno(soggiornoModificato);
 
                     // Ripristino dello stato visivo
                     popUpForm.setVisible(false);
 
                     // Rinfresca la tabella prendendo i dati freschi dal DB
-                    view.setTabellaDati(dao.selectAll());
+                    view.setTabellaDati(soggiornoDAO.selectAll());
                 });
             }
         });
 
         // Azione per il tasto Aggiungi (Pronta per quando gestirai l'inserimento)
         view.getAddBtn().setOnAction(_ -> {
-            // Logica analoga per l'inserimento di un nuovo record...
+            PopUpSoggiorno popUp = view.getPopUpForm();
+            popUp.setVisible(true);
+
+            // Click sul pulsante "Salva" camera
+            popUp.getBtnSalva().setOnAction(_ -> {
+
+                // Salvataggio testi inseriti nei TextField
+                popUp.salvaDati();
+
+                // Nuova camera con dati compilati
+                Soggiorno soggiornoNuovo = popUp.getSoggiornoCorrente();
+
+                // Inserimento nuova camera nel DB
+                soggiornoDAO.aggiungiSoggiorno(soggiornoNuovo);
+
+                // Chiusura pop-up
+                popUp.setVisible(false);
+
+                // Refresh griglia camere con dati aggiornati
+                view.setTabellaDati(soggiornoDAO.selectAll());
+            });
+
+            popUp.getBtnAggiungiOspite().setOnAction(_ -> {
+                String nomeOspite = popUp.getTxtNuovoOspite().getText().trim();
+                if (!nomeOspite.isEmpty()) {
+                    popUp.getElencoOspiti().getItems().add(nomeOspite); // Aggiunge visivamente alla ListView!
+                    popUp.resetTxtNuovoOspite();
+                }
+
+
+            });
+
+
+
         });
     }
 

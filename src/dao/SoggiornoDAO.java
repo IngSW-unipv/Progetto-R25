@@ -11,14 +11,13 @@ public class SoggiornoDAO {
 
     private final String schema;
     private Connection conn;
-    private final OspiteDAO ospiteDAO = new OspiteDAO();
-    private final CameraDAO cameraDAO = new CameraDAO();
 
     public SoggiornoDAO() {
         super();
         this.schema = "hotel_manager";
     }
 
+    // METODO PER RESTITUZIONE ELENCO DI TUTTI I SOGGIORNI CON RELATIVI DATI
     public ArrayList<Soggiorno> selectAll() {
         ArrayList<Soggiorno> result = new ArrayList<>();
         conn = DBConnection.startConnection(conn, schema);
@@ -28,7 +27,7 @@ public class SoggiornoDAO {
         try {
             st1 = conn.createStatement();
 
-            // Super JOIN: Tiriamo fuori TUTTI i dati di Soggiorno, Ospite (Titolare) e Camera in una volta sola
+            // Ottenimento di tutti i dati di Soggiorno, Ospite (Titolare) e Camera con una JOIN
             String query = "SELECT s.*, " +
                     "o.id_ospite, o.nome, o.cognome, o.genere, o.codice_fiscale, o.data_nascita, " +
                     "o.indirizzo, o.tipo_documento, o.numero_documento, o.stato AS stato_ospite, o.telefono, o.email, " +
@@ -41,7 +40,7 @@ public class SoggiornoDAO {
 
             while (rs1.next()) {
 
-                // 1. Ricostruiamo l'oggetto Ospite (Il Titolare)
+                // 1. Inserimento in OSPITE TITOLARE dei sui dati nel DB
                 Ospite titolare = new Ospite();
                 titolare.setIdOspite(rs1.getInt("id_ospite"));
                 titolare.setNome(rs1.getString("nome"));
@@ -56,7 +55,7 @@ public class SoggiornoDAO {
                 titolare.setTelefono(rs1.getString("telefono"));
                 titolare.setEmail(rs1.getString("email"));
 
-                // 2. Ricostruiamo l'oggetto Camera
+                // Inserimento in CAMERA dei suoi dati presenti nel DB
                 Camera camera = new Camera();
                 camera.setIdCamera(rs1.getInt("id_camera"));
                 camera.setTipoCamera(rs1.getString("tipo"));
@@ -64,7 +63,7 @@ public class SoggiornoDAO {
                 camera.setNumeroOspiti(rs1.getInt("numero_ospiti"));
                 camera.setStato(rs1.getString("stato_camera"));
 
-                // 3. Creiamo l'oggetto Soggiorno usando il costruttore vuoto (o adattalo se hai un costruttore specifico)
+                // Inserimento in SOGGIORNO dei dati presenti nel DB
                 Soggiorno s = new Soggiorno();
                 s.setIdSoggiorno(rs1.getInt("id_soggiorno"));
                 s.setDataPrenotazione(rs1.getDate("data_prenotazione").toLocalDate());
@@ -73,11 +72,11 @@ public class SoggiornoDAO {
                 s.setStato(rs1.getString("stato"));
                 s.setImportoTotale(rs1.getDouble("importo_totale"));
 
-                // Assegniamo gli oggetti interi invece delle stringhe o degli ID!
+                // Inserimento in SOGGIORNO dell'ospite titolare e camera
                 s.setTitolarePrenotazione(titolare);
                 s.setcamera(camera);
 
-                // 4. Carichiamo gli ospiti effettivi dalla tabella di giunzione per questo specifico soggiorno
+                // Caricamento elenco ospiti di quel soggiorno con query join nella tabella di giunzione
                 ArrayList<Ospite> ospitiEffettivi = new ArrayList<>();
                 String queryGiunzione = "SELECT o.* FROM soggiorno_ospite ps " +
                         "JOIN ospite o ON ps.fk_ospite = o.id_ospite " +
@@ -91,12 +90,11 @@ public class SoggiornoDAO {
                             ospiteEffettivo.setIdOspite(rsG.getInt("id_ospite"));
                             ospiteEffettivo.setNome(rsG.getString("nome"));
                             ospiteEffettivo.setCognome(rsG.getString("cognome"));
-                            // ... se ti servono puoi riempire anche gli altri campi dell'ospite partecipante qui ...
                             ospitiEffettivi.add(ospiteEffettivo);
                         }
                     }
                 }
-                // Assegniamo la lista al soggiorno
+                // Inserimento elenco ospiti in SOGGIORNO
                 s.setOspitiEffettivi(ospitiEffettivi);
 
                 result.add(s);
@@ -104,7 +102,7 @@ public class SoggiornoDAO {
         } catch (Exception e) {
             e.printStackTrace();
         } finally {
-            // È sempre buona pratica chiudere i ResultSet e Statement nei blocchi dedicati
+            // CHIUSURA DEI RESULTSET
             try { if (rs1 != null) rs1.close(); } catch (Exception _){}
             try { if (st1 != null) st1.close(); } catch (Exception _){}
         }
@@ -112,6 +110,7 @@ public class SoggiornoDAO {
         return result;
     }
 
+    // METODO PER L'INSERIMENTO DI UN NUOVO SOGGIORNO
     public void aggiungiSoggiorno (Soggiorno soggiorno) {
         conn = DBConnection.startConnection(conn, schema);
         Statement st1;
@@ -124,17 +123,17 @@ public class SoggiornoDAO {
                     "'" + soggiorno.getDataCheckOut() + "', " + soggiorno.getImportoTotale() + ", " + "'" + soggiorno.getStato() + "', " + soggiorno.getTitolarePrenotazione().getIdOspite() +
                     ", " + soggiorno.getcamera().getIdCamera() + ")";
 
-            // Eseguiamo la query dicendo al DB che vogliamo l'ID generato automatico
+            // Esecuzione query e richiesta restituzione ID generato dal DB
             st1.executeUpdate(query, Statement.RETURN_GENERATED_KEYS);
 
-            // Recuperiamo l'ID appena nato
+            // Recupero ID generato dal DB
             int idSoggiornoNuovo = 0;
             rs1 = st1.getGeneratedKeys();
             if (rs1.next()) {
                 idSoggiornoNuovo = rs1.getInt(1);
             }
 
-            // 2. IL CICLO PER GLI OSPITI: Se abbiamo l'ID e ci sono ospiti nella lista, li salviamo
+            // CICLO PER GLI OSPITI: Se abbiamo l'ID e ci sono ospiti nella lista, li salviamo
             if (idSoggiornoNuovo > 0 && soggiorno.getOspitiEffettivi() != null) {
                 for (Ospite o : soggiorno.getOspitiEffettivi()) {
                     String queryGiunzione = "INSERT INTO soggiorno_ospite (fk_soggiorno, fk_ospite) VALUES (" +
@@ -147,6 +146,8 @@ public class SoggiornoDAO {
 
         DBConnection.closeConnection(conn);
     }
+
+    // METODO PER MODIFICA DI UN SOGGIORNO GIA' PRESENTE
     public void modificaSoggiorno(Soggiorno soggiorno) {
         conn = DBConnection.startConnection(conn, schema);
         Statement st1;
@@ -159,20 +160,6 @@ public class SoggiornoDAO {
                     soggiorno.getcamera().getIdCamera() + ")";
             st1.executeUpdate(query);
         }   catch (Exception e) {e.printStackTrace();}
-        DBConnection.closeConnection(conn);
-    }
-
-    public void eliminaSoggiorno(int id) {
-        conn = DBConnection.startConnection(conn, schema);
-        String query = "DELETE FROM soggiorno WHERE id_soggiorno = ?";
-
-        try (PreparedStatement pstmt = conn.prepareStatement(query)) {
-            pstmt.setInt(1, id);
-            pstmt.executeUpdate();
-            System.out.println("Soggiorno eliminato con successo!");
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
         DBConnection.closeConnection(conn);
     }
 }

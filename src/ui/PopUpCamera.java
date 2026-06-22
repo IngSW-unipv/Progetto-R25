@@ -142,7 +142,7 @@ public class PopUpCamera extends StackPane {
         return blocco;
     }
 
-    // METODO PER SA
+    // METODO PER MOSTRARE POPUP CON DATI DEL DB
     public void mostraCamera(Camera camera) {
         this.cameraCorrente = camera;
         txtNumeroCamera.setText(String.valueOf(camera.getIdCamera()));
@@ -162,6 +162,7 @@ public class PopUpCamera extends StackPane {
         txtStato.clear();
     }
 
+    // SALVATAGGIO DATI INSERITI DALL'UTENTE
     public void salvaDati() {
         cameraCorrente.setIdCamera(Integer.parseInt(txtNumeroCamera.getText()));
         cameraCorrente.setTipoCamera(txtTipo.getText());
@@ -173,7 +174,6 @@ public class PopUpCamera extends StackPane {
     public Button getBtnSalva() {
         return this.btnSalva; // Ritorna il reference del bottone interno al pop-up
     }
-
     public Camera getCameraCorrente() {
         return cameraCorrente;
     }

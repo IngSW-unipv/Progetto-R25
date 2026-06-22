@@ -21,12 +21,12 @@ CREATE TABLE ospite (
     cognome VARCHAR(50) NOT NULL,
     genere VARCHAR(10),
     codice_fiscale VARCHAR(16),
-    data_nascita DATE,
+    data_nascita DATE NOT NULL,
     indirizzo VARCHAR(50),
 	tipo_documento VARCHAR(30),
     numero_documento VARCHAR(30),
     stato VARCHAR(15),
-    telefono VARCHAR(15) NOT NULL,
+    telefono VARCHAR(15),
     email VARCHAR(50),
     
     CONSTRAINT pk_ospite PRIMARY KEY (id_ospite),
@@ -40,13 +40,23 @@ CREATE TABLE soggiorno (
     data_checkout DATE NOT NULL,
     importo_totale DECIMAL(10,2),
     stato VARCHAR(30) NOT NULL,
-    fk_ospite INT NOT NULL,
+    fk_titolare INT NOT NULL,
     fk_camera INT NOT NULL,
+    
 
     CONSTRAINT pk_soggiorno PRIMARY KEY (id_soggiorno),
-    FOREIGN KEY (fk_ospite) REFERENCES ospite(id_ospite) ON UPDATE CASCADE ON DELETE RESTRICT,
+    FOREIGN KEY (fk_titolare) REFERENCES ospite(id_ospite) ON UPDATE CASCADE ON DELETE RESTRICT,
     FOREIGN KEY (fk_camera) REFERENCES camera(id_camera) ON UPDATE CASCADE ON DELETE RESTRICT
 
 ) ENGINE=InnoDB;
+
+CREATE TABLE soggiorno_ospite (
+    fk_soggiorno INT,
+    fk_ospite INT,
+    PRIMARY KEY (fk_soggiorno, fk_ospite),
+    FOREIGN KEY (fk_soggiorno) REFERENCES soggiorno(id_soggiorno) ON DELETE CASCADE,
+    FOREIGN KEY (fk_ospite) REFERENCES ospite(id_ospite)
+);
+
 
 

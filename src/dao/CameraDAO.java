@@ -15,6 +15,7 @@ public class CameraDAO {
         super();
     }
 
+    // METODO PER RESTITUIRE LISTA DI TUTTE LE CAMERE CON RELATIVI DATI
     public ArrayList<Camera> selectAll() {
         ArrayList<Camera> result = new ArrayList<>();
         conn = DBConnection.startConnection(conn, schema);
@@ -42,6 +43,7 @@ public class CameraDAO {
         return result;
     }
 
+    // METODO PER L'INSERIMENTO DI UNA NUOVA CAMERA
     public void inserisciCamera (Camera camera) {
         conn = DBConnection.startConnection(conn, schema);
         Statement st1;
@@ -56,29 +58,29 @@ public class CameraDAO {
         DBConnection.closeConnection(conn);
     }
 
+    // METODO PER LA MODIFICA DEI DATI DI UNA CAMERA GIA' PRESENTE NEL DB
     public void modificaCamera (Camera camera) {
         String sql = "UPDATE camera SET tipo = ?, prezzo_notte = ?, numero_ospiti = ?, stato = ? WHERE id_camera = ?;";
         conn = DBConnection.startConnection(conn,schema);
         PreparedStatement pstmt;
-        ResultSet rs1;
 
-        // Ipotizzando che tu abbia una classe per gestire la connessione (es. DatabaseConnection)
         try {
 
             pstmt = conn.prepareStatement(sql);
 
-            // Impostiamo i parametri nell'ordine esatto in cui compaiono nella query SQL
+            // Dati che compaiono nella query SQL
             pstmt.setString(1, camera.getTipoCamera());
             pstmt.setDouble(2, camera.getPrezzoNotte());
             pstmt.setInt(3, camera.getNumeroOspiti());
             pstmt.setString(4, camera.getStato());
 
-            // L'ultimo parametro è l'ID usato nella clausola WHERE
+            // ID usato nella clausola WHERE della query
             pstmt.setInt(5, camera.getIdCamera());
 
-            // Eseguiamo l'aggiornamento nel database
+            // Aggiornamento dati nel database
             int righeCoinvolte = pstmt.executeUpdate();
 
+            // Conferma di modifica dei dati
             if (righeCoinvolte > 0) {
                 System.out.println("Camera modificata con successo nel DB!");
 
@@ -89,5 +91,4 @@ public class CameraDAO {
             e.printStackTrace();
         }
     }
-
 }

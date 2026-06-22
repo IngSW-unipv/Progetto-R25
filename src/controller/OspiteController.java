@@ -78,7 +78,7 @@ public class OspiteController {
                 Ospite ospiteNuovo = popUp.getOspiteCorrente();
 
                 // Inserimento nuovo ospite nel DB
-                ospiteDAO.trovaOinserisciOspite(ospiteNuovo);
+                ospiteDAO.inserisciOspite(ospiteNuovo);
 
                 // Chiusura pop-up
                 popUp.setVisible(false);

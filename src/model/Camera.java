@@ -17,6 +17,7 @@ public class Camera {
     public int getIdCamera() {
         return idCamera;
     }
+
     public String getTipoCamera() {
         return tipoCamera;
     }

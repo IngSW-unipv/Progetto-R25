@@ -8,6 +8,7 @@ public class DBConnection {
 
     public static Connection startConnection(Connection conn, String schema) {
 
+        // Parametri di connessione al DB
         String HOST = "localhost";
         String PORT = "3306";
         String USER = "root";
@@ -30,6 +31,7 @@ public class DBConnection {
         }
     }
 
+    // Metodo per sapere se la connessione è aperta o chiusa
     public static boolean isOpen(Connection conn) {
         if (conn == null)
             return false;
@@ -37,6 +39,7 @@ public class DBConnection {
             return true;
     }
 
+    // Metodo per chiusura connessione
     public static Connection closeConnection(Connection conn) {
 
         if ( !isOpen(conn) ) return null;

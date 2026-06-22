@@ -16,6 +16,7 @@ public class OspiteDAO {
         this.schema = "hotel_manager";
     }
 
+    // METODO CHE RESTITUISCE LA LISTA DI TUTTI GLI OSPITI CON RELATIVI DATI
     public ArrayList<Ospite> selectAll () {
         ArrayList<Ospite> result = new ArrayList<>();
         conn = DBConnection.startConnection(conn,schema);
@@ -27,7 +28,7 @@ public class OspiteDAO {
 
         try {
             Statement st1 = conn.createStatement();
-            String query = "SELECT * from ospite";
+            String query = "SELECT * from ospite"; //Query selectAll
             ResultSet rs1 = st1.executeQuery(query);
 
             while(rs1.next()) {
@@ -41,25 +42,25 @@ public class OspiteDAO {
         return result;
     }
 
-    public void trovaOinserisciOspite (Ospite ospite) {
+    // METODO PER INSERIMENTO DI UN NUOVO OSPITE
+    public void inserisciOspite (Ospite ospite) {
         conn = DBConnection.startConnection(conn, schema);
 
         try {
             String query = "INSERT INTO ospite (nome, cognome, genere, codice_fiscale, data_nascita, indirizzo, tipo_documento, numero_documento, stato, telefono, email) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             try (PreparedStatement pstmt = conn.prepareStatement(query)) {
-                // 2. Passi i parametri in ordine. Pensa a tutto Java (apici, date, ecc.)!
+
+                // Dati presenti nella query
                 pstmt.setString(1, ospite.getNome());
                 pstmt.setString(2, ospite.getCognome());
                 pstmt.setString(3, ospite.getGenere());
                 pstmt.setString(4, ospite.getCodiceFiscale());
-
-                if (ospite.getDataNascita() != null) {
-                    pstmt.setDate(5, java.sql.Date.valueOf(ospite.getDataNascita()));
+                if (ospite.getDataNascita() != null) {  // Gestione caso con data di nascita assente
+                    pstmt.setDate(5, Date.valueOf(ospite.getDataNascita()));
                 } else {
-                    pstmt.setNull(5, java.sql.Types.DATE);
+                    pstmt.setNull(5, Types.DATE);
                 }
-
                 pstmt.setString(6, ospite.getIndirizzo());
                 pstmt.setString(7, ospite.getTipoDocumento());
                 pstmt.setString(8, ospite.getNumeroDocumento());
@@ -67,7 +68,7 @@ public class OspiteDAO {
                 pstmt.setString(10, ospite.getTelefono());
                 pstmt.setString(11, ospite.getEmail());
 
-                // 3. Esegui
+                // Esecuzione query
                 pstmt.executeUpdate();
             }
         } catch (Exception e) {}
@@ -75,6 +76,7 @@ public class OspiteDAO {
         DBConnection.closeConnection(conn);
     }
 
+    // METODO PER MODIFICA DI UN OSPITE GIA' PRESENTE NEL DB
     public void modificaOspite (Ospite ospite)  {
         String sql = "UPDATE ospite SET nome = ?, cognome = ?, genere = ?, codice_fiscale = ?, data_nascita = ?, indirizzo = ?, tipo_documento = ?," +
                         "numero_documento = ?, stato = ?, telefono = ?, email = ? WHERE id_ospite = ?;";
@@ -127,21 +129,22 @@ public class OspiteDAO {
         DBConnection.closeConnection(conn);
     }
 
-
+    // METODO PER LA RICERCA O SUCCESSIVA AGGIUNTA DELL'OSPITE NEL DB
     public int trovaOInserisciOspite(String nome, String cognome, LocalDate dataNascita) {
-        // Apriamo la connessione usando la tua classe di utilità
+
         conn = DBConnection.startConnection(conn, schema);
 
         PreparedStatement psSelect = null;
         PreparedStatement psInsert = null;
         ResultSet rs = null;
 
+        // QUERY PER CERCARE SE OSPITE GIA' PRESENTE
         String querySelect = "SELECT id_ospite FROM ospite WHERE nome = ? AND cognome = ? AND data_nascita = ?";
+        // QUERY PER INSERIMENTO OSPITE NEL DB SE NON PRESENTE
         String queryInsert = "INSERT INTO ospite (nome, cognome, data_nascita) VALUES (?, ?, ?)";
 
         try {
-            // 1. FASE DI RICERCA (SELECT)
-            // Usiamo il PreparedStatement per mappare in modo sicuro le stringhe e la data
+            // FASE DI RICERCA
             psSelect = conn.prepareStatement(querySelect);
             psSelect.setString(1, nome);
             psSelect.setString(2, cognome);
@@ -150,23 +153,22 @@ public class OspiteDAO {
             rs = psSelect.executeQuery();
 
             if (rs.next()) {
-                // L'ospite esiste già! Recuperiamo il suo ID e lo restituiamo subito
+                // Recupero dell'id dell'ospite già presente
                 int idEsistente = rs.getInt("id_ospite");
                 return idEsistente;
             }
 
-            // Chiudiamo il ResultSet della select prima di procedere con l'insert
+            // Chiura ResultSet per nuova query
             rs.close();
 
-            // 2. FASE DI INSERIMENTO (INSERT) - se non è stato trovato prima
-            // Statement.RETURN_GENERATED_KEYS serve per dire al database che vogliamo indietro l'ID appena creato
-            psInsert = conn.prepareStatement(queryInsert, java.sql.Statement.RETURN_GENERATED_KEYS);
+            // INSERIMENTO OSPITE - se non è stato trovato prima
+            psInsert = conn.prepareStatement(queryInsert, java.sql.Statement.RETURN_GENERATED_KEYS); // Per avere l'id ospite generato dal DB
             psInsert.setString(1, nome);
             psInsert.setString(2, cognome);
             psInsert.setDate(3, java.sql.Date.valueOf(dataNascita));
             psInsert.executeUpdate();
 
-            // Recuperiamo la chiave (ID) generata automaticamente dal DB
+            // Recupero id ospite generato automaticamente dal DB
             rs = psInsert.getGeneratedKeys();
             if (rs.next()) {
                 int nuovoId = rs.getInt(1);
@@ -176,14 +178,14 @@ public class OspiteDAO {
         } catch (Exception e) {
             e.printStackTrace();
         } finally {
-            // Chiudiamo tutte le risorse nel blocco finally per evitare di lasciare connessioni appese
+            // Chiusura di tutte le connessioni
             try { if (rs != null) rs.close(); } catch (Exception e) {}
             try { if (psSelect != null) psSelect.close(); } catch (Exception e) {}
             try { if (psInsert != null) psInsert.close(); } catch (Exception e) {}
             DBConnection.closeConnection(conn);
         }
 
-        return 0; // Restituisce 0 solo se qualcosa è andato storto (es. errore di connessione)
+        return 1; // SE C'E' QUALCHE PROBLEMA
     }
 
 

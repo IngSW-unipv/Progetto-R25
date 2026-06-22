@@ -28,17 +28,19 @@ public class MainController {
 
         // Click su HOME
         view.getHomeBtn().setOnAction(_ -> {
-            view.getPageTitle().setText("Home");
+            view.getPageTitle().setText("");
             view.getPageSubtitle().setText("");
             view.getAddBtn().setVisible(false);
             view.getEditBtn().setVisible(false);
             view.getContentArea().getChildren().clear();
+            view.getContentArea().getChildren().addAll(view.getLogoHome());
         });
 
         // Click su OSPITI
         view.getOspitiBtn().setOnAction(_ -> {
             view.getPageTitle().setText("Ospiti");
             view.getPageSubtitle().setText("Gestione anagrafica e dati degli ospiti");
+
             view.getEditBtn().setVisible(true);
             view.getEditBtn().setDisable(true);
             view.getAddBtn().setVisible(true);
@@ -46,7 +48,7 @@ public class MainController {
 
             OspiteView ospiteView = new OspiteView(view.getEditBtn(), view.getAddBtn());
             OspiteDAO dao = new OspiteDAO();
-            new OspiteController(ospiteView, dao);
+            OspiteController controller = new OspiteController(ospiteView, dao);
 
             view.getContentArea().getChildren().setAll(ospiteView.getView());
         });
@@ -55,14 +57,15 @@ public class MainController {
         view.getCamereBtn().setOnAction(_ -> {
             view.getPageTitle().setText("Camere");
             view.getPageSubtitle().setText("Stato e gestione camere");
+
             view.getAddBtn().setVisible(true);
             view.getAddBtn().setDisable(false);
-            view.getEditBtn().setVisible(true);
             view.getEditBtn().setDisable(true);
+            view.getEditBtn().setVisible(true);
 
             CameraView cameraView = new CameraView(view.getEditBtn(), view.getAddBtn());
             CameraDAO dao = new CameraDAO();
-            new CameraController(cameraView, dao);
+            CameraController controller = new CameraController(cameraView, dao);
 
             view.getContentArea().getChildren().setAll(cameraView.getView());
         });
@@ -71,15 +74,16 @@ public class MainController {
         view.getSoggiorniBtn().setOnAction(_ -> {
             view.getPageTitle().setText("Soggiorni");
             view.getPageSubtitle().setText("Visualizzazione e gestione soggiorni");
+
             view.getAddBtn().setVisible(true);
             view.getAddBtn().setDisable(false);
             view.getEditBtn().setVisible(true);
-            view.getEditBtn().setDisable(false);
+            view.getEditBtn().setDisable(true);
 
             SoggiornoView soggiornoView = new SoggiornoView(view.getEditBtn(), view.getAddBtn());
-            SoggiornoDAO dao = new SoggiornoDAO();
+            SoggiornoDAO soggiornoDAO = new SoggiornoDAO();
             OspiteDAO ospiteDAO = new OspiteDAO();
-            new SoggiornoController(soggiornoView, dao, ospiteDAO);
+            SoggiornoController controller = new SoggiornoController(soggiornoView, soggiornoDAO, ospiteDAO);
 
             view.getContentArea().getChildren().setAll(soggiornoView.getView());
         });

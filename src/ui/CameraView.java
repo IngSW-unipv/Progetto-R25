@@ -19,7 +19,7 @@ public class CameraView {
     private final PopUpCamera popUpForm;
     private final Button editBtn;
     private final Button addBtn;
-    private Camera cameraSelezionata = null; // Terremo traccia del modello dati selezionato
+    private Camera cameraSelezionata = null;
     private VBox cardPrecedentementeSelezionata = null;
 
     public CameraView(Button editBtn, Button addBtn) {
@@ -54,10 +54,9 @@ public class CameraView {
     private VBox creaCardCamera(Camera camera) {
             VBox card = new VBox(16);
             card.setPrefSize(200, 170);
-            card.setAlignment(Pos.CENTER_LEFT); // Allineamento a sinistra più ordinato
+            card.setAlignment(Pos.CENTER_LEFT);
             card.setPadding(new Insets(20));
 
-            // Sfondo bianco pulito, bordo grigio sottile (Stile schedario moderno)
             card.setStyle(
                     "-fx-background-color: #FFFFFF; " +
                             "-fx-border-color: #E2E8F0; " +
@@ -67,25 +66,28 @@ public class CameraView {
                             "-fx-cursor: hand;"
             );
 
+            // LABEL NUMERO CAMERA
             Label numLabel = new Label("" + camera.getIdCamera());
             numLabel.setStyle("-fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: #0F172A;");
 
+            // LABEL TIPO CAMERA
             Label tipoLabel = new Label(camera.getTipoCamera().toUpperCase());
             tipoLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #64748B; -fx-font-weight: bold;");
 
-            // Lo STATO diventa un badge elegante con sfondo chiaro e testo colorato (Molto riposante)
+            // LABEL STATO CAMERA
             Label statoLabel = new Label(camera.getStato().toUpperCase());
             statoLabel.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-padding: 6 12 6 12; -fx-background-radius: 4;");
 
+            // ESTETICA LABEL STATO CAMERA
             switch (camera.getStato().toLowerCase()) {
                 case "libera":
-                    statoLabel.setStyle(statoLabel.getStyle() + "-fx-background-color: #DCFCE7; -fx-text-fill: #15803D;"); // Verde soft
+                    statoLabel.setStyle(statoLabel.getStyle() + "-fx-background-color: #DCFCE7; -fx-text-fill: #15803D;"); // Verde
                     break;
                 case "occupata":
-                    statoLabel.setStyle(statoLabel.getStyle() + "-fx-background-color: #FEE2E2; -fx-text-fill: #B91C1C;"); // Rosso soft
+                    statoLabel.setStyle(statoLabel.getStyle() + "-fx-background-color: #FEE2E2; -fx-text-fill: #B91C1C;"); // Rosso
                     break;
                 case "pulizia":
-                    statoLabel.setStyle(statoLabel.getStyle() + "-fx-background-color: #FEF3C7; -fx-text-fill: #B45309;"); // Giallo/Arancio soft
+                    statoLabel.setStyle(statoLabel.getStyle() + "-fx-background-color: #FEF3C7; -fx-text-fill: #B45309;"); // Giallo/Arancio
                     break;
             }
 
@@ -99,12 +101,13 @@ public class CameraView {
         // Pulizia griglia vecchia
         grid.getChildren().clear();
 
+        // CICLO FOR CHE SCORRE TUTTE LE CAMERE
         for (Camera camera : listaCamere) {
-            // 1. Generazione card
+            // Generazione card
             VBox card = creaCardCamera(camera);
             grid.getChildren().add(card);
 
-            // 2. Rilevamento click sulla card
+            // Estetica Rilevamento click sulla card
             card.setOnMouseClicked(_ -> {
                 cameraSelezionata = camera;
                 editBtn.setDisable(false);

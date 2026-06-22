@@ -172,19 +172,44 @@ public class PopUpSoggiorno extends StackPane {
 
     public void mostraSoggiorno(Soggiorno soggiorno) {
         this.soggiornoCorrente = soggiorno;
-        txtDataPrenotazione.setText(soggiorno.getDataPrenotazione().toString());
-        txtDataCheckin.setText(soggiorno.getDataCheckIn().toString());
-        txtDataCheckout.setText(soggiorno.getDataCheckOut().toString());
-        txtCamera.setText("" + soggiorno.getcamera().getIdCamera());
-        txtTitolare.setText(soggiorno.getTitolarePrenotazione().getNome() + " " + soggiorno.getTitolarePrenotazione().getCognome());
-        elencoOspiti.getItems().clear();
-        for (Ospite o : soggiornoCorrente.getOspitiEffettivi()) {
-            // Crea la stringa con Nome e Cognome e la inserisce nella ListView
-            String rigaOspite = o.getNome() + " " + o.getCognome();
-            elencoOspiti.getItems().add(rigaOspite);
+
+        // CONTROLLO FONDAMENTALE: Se è un nuovo soggiorno vuoto, puliamo e ci fermiamo
+        if (soggiornoCorrente == null || soggiornoCorrente.getDataPrenotazione() == null) {
+            resetTextFields(); // Svuota tutto in modo sicuro
+            this.setVisible(true);
+            return; // Interrompe il metodo ed evita i crash sotto
         }
-        txtImporto.setText(String.valueOf(soggiorno.getImportoTotale()));
-        txtStato.setText(soggiorno.getStato() != null ? soggiorno.getStato() : "");
+
+        // --- SE SEI QUI, È UNA MODIFICA (I DATI ESISTONO) ---
+        txtDataPrenotazione.setText(soggiornoCorrente.getDataPrenotazione().toString());
+        txtDataCheckin.setText(soggiornoCorrente.getDataCheckIn().toString());
+        txtDataCheckout.setText(soggiornoCorrente.getDataCheckOut().toString());
+
+        // Controllo sulla Camera per sicurezza
+        if (soggiornoCorrente.getcamera() != null) {
+            txtCamera.setText("" + soggiornoCorrente.getcamera().getIdCamera());
+        } else {
+            txtCamera.setText("");
+        }
+
+        // Controllo sul Titolare
+        if (soggiornoCorrente.getTitolarePrenotazione() != null) {
+            txtTitolare.setText(soggiornoCorrente.getTitolarePrenotazione().getNome() + " " + soggiornoCorrente.getTitolarePrenotazione().getCognome() + " " + soggiornoCorrente.getTitolarePrenotazione().getDataNascita());
+        } else {
+            txtTitolare.setText("");
+        }
+
+        // Controllo sulla lista degli Ospiti
+        elencoOspiti.getItems().clear();
+        if (soggiornoCorrente.getOspitiEffettivi() != null) {
+            for (Ospite o : soggiornoCorrente.getOspitiEffettivi()) {
+                String rigaOspite = o.getNome() + " " + o.getCognome();
+                elencoOspiti.getItems().add(rigaOspite);
+            }
+        }
+
+        txtImporto.setText(String.valueOf(soggiornoCorrente.getImportoTotale()));
+        txtStato.setText(soggiornoCorrente.getStato() != null ? soggiornoCorrente.getStato() : "");
 
         this.setVisible(true);
     }
@@ -194,8 +219,8 @@ public class PopUpSoggiorno extends StackPane {
         soggiornoCorrente.setDataCheckIn(LocalDate.parse(txtDataCheckin.getText()));
         soggiornoCorrente.setDataCheckOut(LocalDate.parse(txtDataCheckout.getText()));
         soggiornoCorrente.setNumeroCamera(Integer.parseInt(txtCamera.getText()));
-        nomeCognomeDataNascitaParsing(txtTitolare.getText());
-        //gestioneOspiti(elencoOspiti);
+        nomeCognomeDataNascitaTitolareParsing(txtTitolare.getText());
+        gestioneOspitiListViewParsing(elencoOspiti);
         soggiornoCorrente.setImportoTotale(Double.parseDouble(txtImporto.getText()));
         soggiornoCorrente.setStato(txtStato.getText());
     }
@@ -212,7 +237,7 @@ public class PopUpSoggiorno extends StackPane {
         return soggiornoCorrente;
     }
 
-    private void nomeCognomeDataNascitaParsing(String txt) {
+    private void nomeCognomeDataNascitaTitolareParsing(String txt) {
         String testoCompleto = txt.trim(); // Es: "Mario Rossi 1990-05-15" o "Maria Elena Gallo 1985-11-23"
 
     // 1. Dividiamo la stringa ad ogni spazio vuoto
@@ -235,12 +260,84 @@ public class PopUpSoggiorno extends StackPane {
         String nome = partiNomeCognome[0].trim();
         String cognome = (partiNomeCognome.length > 1) ? partiNomeCognome[1].trim() : "Non specificato";
 
+        // Richiamiamo l'OspiteDAO per cercare se questo titolare esiste o inserirlo
+        dao.OspiteDAO ospiteDAO = new dao.OspiteDAO();
+        int idTitolareReale = ospiteDAO.trovaOInserisciOspite(nome, cognome, dataNascita);
+
         soggiornoCorrente.setNomeTitolarePrenotazione(nome);
         soggiornoCorrente.setCognomeTitolarePrenotazione(cognome);
         soggiornoCorrente.setDataNascitaTitolarePrenotazione(dataNascita);
+        soggiornoCorrente.getTitolarePrenotazione().setIdOspite(idTitolareReale);
+    }
+
+    public void gestioneOspitiListViewParsing(javafx.scene.control.ListView<String> listViewOspiti) {
+        // 1. Puliamo la vecchia lista nel modello per evitare duplicati se l'utente salva due volte
+        if (soggiornoCorrente.getOspitiEffettivi() == null) {
+            soggiornoCorrente.setOspitiEffettivi(new ArrayList<>());
+        } else {
+            soggiornoCorrente.getOspitiEffettivi().clear();
+        }
+
+        dao.OspiteDAO ospiteDAO = new dao.OspiteDAO();
+
+        // 2. Cicliamo su tutte le stringhe presenti nella ListView grafica
+        for (String riga : listViewOspiti.getItems()) {
+            String testoCompleto = riga.trim();
+            if (testoCompleto.isEmpty()) continue; // Salta righe vuote per sicurezza
+
+            try {
+                // --- LA TUA LOGICA DI PARSING SPECCHIATA ---
+                String[] pezzi = testoCompleto.split(" ");
+
+                // L'ultimo pezzo è la data di nascita
+                String dataStringa = pezzi[pezzi.length - 1];
+                LocalDate dataNascita = LocalDate.parse(dataStringa);
+
+                // Ricostruiamo Nome + Cognome
+                String nomeECognome = "";
+                for (int i = 0; i < pezzi.length - 1; i++) {
+                    nomeECognome += pezzi[i] + " ";
+                }
+                nomeECognome = nomeECognome.trim();
+
+                // Separiamo Nome e Cognome
+                String[] partiNomeCognome = nomeECognome.split(" ", 2);
+                String nome = partiNomeCognome[0].trim();
+                String cognome = (partiNomeCognome.length > 1) ? partiNomeCognome[1].trim() : "Non specificato";
+
+                // 3. CONTROLlo NEL DB: Cerca o inserisce l'ospite per avere l'ID reale
+                int idOspiteReale = ospiteDAO.trovaOInserisciOspite(nome, cognome, dataNascita);
+
+                // 4. CREAZIONE OGGETTO OSPITE
+                Ospite nuovoOspite = new Ospite();
+                nuovoOspite.setIdOspite(idOspiteReale);
+                nuovoOspite.setNome(nome);
+                nuovoOspite.setCognome(cognome);
+                nuovoOspite.setDataNascita(dataNascita);
+
+                // 5. AGGIUNTA ALLA LISTA DEL SOGGIORNO CORRENTE
+                soggiornoCorrente.getOspitiEffettivi().add(nuovoOspite);
+
+            } catch (Exception e) {
+                System.err.println("Errore nel parsing dell'ospite: " + testoCompleto);
+                e.printStackTrace();
+                // Inserisci un blocco catch così se una riga è scritta male non crasha tutto il salvataggio!
+            }
+        }
     }
 
     public void resetTxtNuovoOspite() {
         txtNuovoOspite.clear();
+    }
+
+    public void resetTextFields() {
+        txtDataPrenotazione.setText("");
+        txtDataCheckin.setText("");
+        txtDataCheckout.setText("");
+        txtImporto.setText("");
+        txtStato.setText("");
+        txtCamera.setText("");
+        txtTitolare.setText("");
+        elencoOspiti.getItems().clear();
     }
 }

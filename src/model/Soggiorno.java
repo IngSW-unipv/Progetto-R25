@@ -18,7 +18,6 @@ public class Soggiorno {
     private List<Ospite> ospitiEffettivi;
 
 
-
     // COSTRUTTORE
     public Soggiorno() {
         this.ospitiEffettivi = new ArrayList<>();
@@ -86,19 +85,41 @@ public class Soggiorno {
     public void setcamera(Camera camera) {
         this.camera = camera;
     }
-    public void setNumeroCamera(int NumeroCamera) {
-        this.camera.setIdCamera(NumeroCamera);
+    public void setNumeroCamera(int numeroCamera) {
+        // Se l'oggetto camera è null, dobbiamo prima crearlo!
+        if (this.camera == null) {
+            this.camera = new Camera();
+        }
+
+        // Ora puoi impostare l'ID in tutta sicurezza
+        this.camera.setIdCamera(numeroCamera);
     }
     public void setTitolarePrenotazione(Ospite titolarePrenotazione) {
-        this.titolarePrenotazione= titolarePrenotazione;
+        if (this.titolarePrenotazione == null) {
+            this.titolarePrenotazione = new Ospite();
+        }
+
+        this.titolarePrenotazione = titolarePrenotazione;
     }
     public void setNomeTitolarePrenotazione(String nome) {
+        if (this.titolarePrenotazione == null) {
+            this.titolarePrenotazione = new Ospite();
+        }
+
         this.titolarePrenotazione.setNome(nome);
     }
     public void setCognomeTitolarePrenotazione(String cognome) {
+        if (this.titolarePrenotazione == null) {
+            this.titolarePrenotazione = new Ospite();
+        }
+
         this.titolarePrenotazione.setCognome(cognome);
     }
     public void setDataNascitaTitolarePrenotazione(LocalDate dataNascita) {
+        if (this.titolarePrenotazione == null) {
+            this.titolarePrenotazione = new Ospite();
+        }
+
         this.titolarePrenotazione.setDataNascita(dataNascita);
     }
     public void setOspitiEffettivi(List<Ospite> ospitiEffettivi) {

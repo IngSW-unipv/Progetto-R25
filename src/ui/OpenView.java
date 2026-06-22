@@ -1,6 +1,7 @@
 package ui;
 
 import atlantafx.base.theme.Styles;
+import controller.LoginController;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -14,7 +15,7 @@ import javafx.stage.Stage;
 
 public class OpenView {
 
-    private HBox root;
+    private final HBox root;
 
 
     public OpenView(Stage stage) {
@@ -41,15 +42,17 @@ public class OpenView {
         enterBtn.setPrefWidth(200);
         enterBtn.getStyleClass().add(Styles.BUTTON_OUTLINED);
 
-        enterBtn.setOnAction(e -> {
+        enterBtn.setOnAction(_ -> {
 
                 LoginView loginView = new LoginView(stage);
+                LoginController loginController = new LoginController(loginView);
                 stage.setScene(new Scene(loginView.getView(), 300, 300));
             });
 
         vbox.getChildren().add(enterBtn);
         root.getChildren().add(vbox);
     }
+
     public HBox getView () {
         return root;
     }

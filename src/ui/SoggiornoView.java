@@ -32,19 +32,22 @@ public class SoggiornoView {
         root = new StackPane();
         root.setPadding(new Insets(15));
 
-
+        // Container tabella dati soggiorno
         VBox container = new VBox();
         container.setPadding(new Insets(0,5,0,5));
         container.setAlignment(Pos.CENTER);
         VBox.setVgrow(container, Priority.ALWAYS);
 
+        // Istanziamento tabella
         table = new TableView<>();
         VBox.setVgrow(table, Priority.ALWAYS);
 
+        // Istanziamento popup di modifica/aggiunta
         popUpForm = new PopUpSoggiorno();
 
         container.getChildren().add(table);
 
+        // Istanziamento colonne tabella
         TableColumn<Soggiorno, Integer> idCol = new TableColumn<>("ID");
         TableColumn<Soggiorno, String> dataPrenotazioneCol = new TableColumn<>("Data Prenotazione");
         TableColumn<Soggiorno, String> dataCheckInCol = new TableColumn<>("Data Check-in");
@@ -53,7 +56,7 @@ public class SoggiornoView {
         TableColumn<Soggiorno, String> titolareCol = new TableColumn<>("Intestatario");
         TableColumn<Soggiorno, String> statoCol = new TableColumn<>("Stato");
 
-
+        // Formato dati colonne tabella
         idCol.setCellValueFactory(new PropertyValueFactory<>("idSoggiorno"));
         dataPrenotazioneCol.setCellValueFactory(new PropertyValueFactory<>("dataPrenotazione"));
         dataCheckInCol.setCellValueFactory(new PropertyValueFactory<>("dataCheckIn"));
@@ -68,9 +71,10 @@ public class SoggiornoView {
         });
         statoCol.setCellValueFactory(new PropertyValueFactory<>("stato"));
 
+        // Inserimento colonne nella tabella
         table.getColumns().addAll(idCol, dataPrenotazioneCol, dataCheckInCol, dataCheckOutCol, cameraCol, titolareCol, statoCol);
 
-        // CSS
+        // Grafica tabella
         table.setStyle("-fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-background-insets: 0; -fx-background-color: #F8FAFC");
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         table.getStyleClass().add("striped");
@@ -79,6 +83,7 @@ public class SoggiornoView {
 
     }
 
+    // Metodo per inserimento dati nella tabella
     public void setTabellaDati(List<Soggiorno> listaSoggiorni) {
         table.setItems(FXCollections.observableArrayList(listaSoggiorni));
     }

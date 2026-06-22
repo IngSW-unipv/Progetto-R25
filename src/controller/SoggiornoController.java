@@ -2,15 +2,10 @@ package controller;
 
 import dao.OspiteDAO;
 import dao.SoggiornoDAO;
-import model.Camera;
 import model.Soggiorno;
-import model.Ospite;
-import ui.PopUpCamera;
 import ui.PopUpSoggiorno;
 import ui.SoggiornoView;
 
-import java.util.ArrayList;
-import java.util.List;
 
 public class SoggiornoController {
 
@@ -23,67 +18,75 @@ public class SoggiornoController {
         this.soggiornoDAO = dao;
         this.ospiteDAO =ospiteDAO;
 
-        // Inizializza i dati nella tabella leggendoli dal DAO
+        // Inserimento dati nella tabella leggendoli dal DAO
         this.view.setTabellaDati(this.soggiornoDAO.selectAll());
 
-        // Invoca il setup dei listener grafici (Proprio come nel CameraController)
+        // Chiamata metodo gestione eventi
         AddListeners();
     }
 
+    // Metodo gestione eventi bottoni
     private void AddListeners() {
+
         // Listener per la selezione della riga (abilita/disabilita il bottone Modifica)
         view.getTable().getSelectionModel().selectedItemProperty().addListener(
-                (_, oldSelection, newSelection) -> {
+                (_, _, newSelection) -> {
                     boolean selected = newSelection != null;
                     view.getEditBtn().setDisable(!selected);
                 }
         );
 
-        // Azione alla pressione del tasto Modifica
+        // Click su sul tasto Modifica
         view.getEditBtn().setOnAction(_ -> {
             Soggiorno selezionato = view.getTable().getSelectionModel().getSelectedItem();
             if (selezionato != null) {
                 PopUpSoggiorno popUpForm = view.getPopUpForm();
 
-                // Popoliamo la sotto-finestra con l'ospite selezionato
+                // Comparsa popup con il soggiorno selezionato
                 popUpForm.mostraSoggiorno(selezionato);
 
-                // Listener del tasto Salva interno al Pop-Up
+                // Click sul tasto Salva interno al Pop-Up
                 popUpForm.getBtnSalva().setOnAction(_ -> {
 
-                    // Applica le modifiche inserite dall'utente nei campi di testo
+                    // Salva modifiche inserite dall'utente nei campi di testo
                     popUpForm.salvaDati();
 
-                    // Recupera l'oggetto Ospite aggiornato
+                    // Creazione soggiorno con dati aggiornati
                     Soggiorno soggiornoModificato = popUpForm.getSoggiornoCorrente();
 
-                    // Operazione sul database tramite DAO
+                    // Salvataggio delle modifiche sul database tramite DAO
                     soggiornoDAO.modificaSoggiorno(soggiornoModificato);
 
-                    // Ripristino dello stato visivo
+                    // Scomparsa popup
                     popUpForm.setVisible(false);
 
-                    // Rinfresca la tabella prendendo i dati freschi dal DB
+                    // Refresh tabella con dati aggiornati dal DB
                     view.setTabellaDati(soggiornoDAO.selectAll());
                 });
             }
         });
 
-        // Azione per il tasto Aggiungi (Pronta per quando gestirai l'inserimento)
+        // Click sul tasto Aggiungi
         view.getAddBtn().setOnAction(_ -> {
             PopUpSoggiorno popUp = view.getPopUpForm();
+            popUp.resetTextFields();
+
+            // Istanziamento di un soggiorno con dati vuoti da riempire
+            Soggiorno nuovoVuoto = new Soggiorno();
+            popUp.mostraSoggiorno(nuovoVuoto);
+
             popUp.setVisible(true);
 
-            // Click sul pulsante "Salva" camera
+            // Click sul pulsante "Salva" del popup soggiorno
             popUp.getBtnSalva().setOnAction(_ -> {
 
-                // Salvataggio testi inseriti nei TextField
+                // Salvataggio dati inseriti dall'utente
                 popUp.salvaDati();
 
-                // Nuova camera con dati compilati
+                // Nuova soggiorno con dati compilati
                 Soggiorno soggiornoNuovo = popUp.getSoggiornoCorrente();
 
-                // Inserimento nuova camera nel DB
+                // Inserimento nuovo soggiorno nel DB
                 soggiornoDAO.aggiungiSoggiorno(soggiornoNuovo);
 
                 // Chiusura pop-up
@@ -93,11 +96,11 @@ public class SoggiornoController {
                 view.setTabellaDati(soggiornoDAO.selectAll());
             });
 
+            // Click sul tasto aggiungi ospite dentro al popup
             popUp.getBtnAggiungiOspite().setOnAction(_ -> {
                 String nomeOspite = popUp.getTxtNuovoOspite().getText().trim();
                 if (!nomeOspite.isEmpty()) {
-                    popUp.getElencoOspiti().getItems().add(nomeOspite); // Aggiunge visivamente alla ListView!
-                    popUp.resetTxtNuovoOspite();
+                    popUp.getElencoOspiti().getItems().add(nomeOspite); // Aggiunta ospite alla viewlist
                 }
 
 

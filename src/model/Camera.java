@@ -11,11 +11,6 @@ public class Camera {
 
     // COSTRUTTORE
     public Camera() {
-        this.idCamera = idCamera;
-        this.tipoCamera = tipoCamera;
-        this.prezzoNotte = prezzoNotte;
-        this.numeroOspiti = numeroOspiti;
-        this.stato = stato;
     }
 
     // METODI GET
@@ -35,7 +30,7 @@ public class Camera {
         return stato;
     }
 
-    //METODI SET
+    // METODI SET
     public void setIdCamera(int idCamera) {
         this.idCamera = idCamera;
     }
@@ -45,7 +40,7 @@ public class Camera {
     public void setPrezzoNotte(double prezzoNotte) {
         this.prezzoNotte = prezzoNotte;
     }
-    public void  setNumeroOspiti(int numeroOspiti) {
+    public void setNumeroOspiti(int numeroOspiti) {
         this.numeroOspiti = numeroOspiti;
     }
     public void setStato(String stato) {

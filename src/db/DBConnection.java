@@ -12,7 +12,7 @@ public class DBConnection {
         String HOST = "localhost";
         String PORT = "3306";
         String USER = "root";
-        String PASSWORD = "root"; // la tua password
+        String PASSWORD = "root";
 
         if ( isOpen(conn) ) closeConnection(conn);
 
@@ -31,7 +31,7 @@ public class DBConnection {
         }
     }
 
-    // Metodo per sapere se la connessione è aperta o chiusa
+    // Metodo per verifica stato connessione
     public static boolean isOpen(Connection conn) {
         if (conn == null)
             return false;
